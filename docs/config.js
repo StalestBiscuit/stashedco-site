@@ -13,7 +13,9 @@ window.SITE = {
   currency: 'AUD',
   locale: 'en-AU',
 
-  freeShippingFrom: null,
+  freeShippingFrom: 50,
+  shippingFlat: 10,
+  shippingSealsOnly: 4,
   dispatchNote: null,
   announce: 'Ordering opens soon · join the list',
 
@@ -24,9 +26,7 @@ window.SITE = {
 
   sale: { active: false, label: '', percentOff: 0, tiers: ['solid', 'textured', 'custom'], endsAt: null },
 
-  bundles: [
-    { id: 'pair', active: false, label: 'Pair offer', note: 'A$5 off every case after the first', amountOffEachExtra: 5 }
-  ],
+  multibuy: { active: true, label: 'Mix and match', tiers: [{ minCases: 3, percentOff: 10 }] },
 
   tiers: [
     { id: 'solid', name: 'Solid', price: 20,
@@ -93,6 +93,10 @@ window.SITE = {
     { id: 'the-double', name: 'The Double', type: 'Sealed pocket case', fromPrice: 20, url: 'index.html', image: 't1_ribbed_sage_cad', status: 'preview' }
   ],
 
+  addons: [
+    { id: 'seals-10', name: 'Replacement seals', line: 'Spare seals for your case · pack of 10 · fits every Double', price: 5, img: 'seals_10', inStock: false }
+  ],
+
   collection: [
     { name: 'Charcoal',         tier: 'solid',    img: 's1_charcoal_cad',         detail: 'Matte charcoal, lid and body', go: 'solid:charcoal:charcoal' },
     { name: 'Bone & Charcoal',  tier: 'solid',    img: 's2_bone_charcoal_cad',    detail: 'Bone body · charcoal lid',      go: 'solid:charcoal:bone' },
@@ -114,6 +118,7 @@ window.SITE = {
     { name: 'Felt',             tier: 'textured', img: 't7_felt_stone',          detail: 'Soft fuzzy surface · coming soon', go: 'textured:felt' },
     { name: 'Initials',         tier: 'custom',   img: 'c1_initials_gold_cad',    detail: 'Recessed, gold-filled',         go: 'custom:initials' },
     { name: 'Colour Bands',     tier: 'custom',   img: 'c2_colourblock_cad',      detail: 'Your colours, your order',      go: 'custom:bands' },
-    { name: 'Relief',           tier: 'custom',   img: 'c4_topo_stone_cad',       detail: 'Map or pattern relief',         go: 'custom:relief' }
+    { name: 'Relief',           tier: 'custom',   img: 'c4_topo_stone_cad',       detail: 'Map or pattern relief',         go: 'custom:relief' },
+    { name: 'Replacement seals', tier: 'extra', img: 'seals_10', detail: 'Pack of 10 · coming soon', price: 5, href: 'index.html#bag' }
   ]
 };

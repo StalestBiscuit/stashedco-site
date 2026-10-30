@@ -113,7 +113,7 @@
         <div><div class="small" id="labSummary"></div><span class="total" id="labTotal"></span><span class="was" id="labWas"></span></div>
         <button class="btn" type="button" id="addLab">Add to bag</button>
       </div>
-      <p class="small">Prices in AUD. Ordering opens soon: adding to your bag saves your build so you can join the list.</p>
+      <p class="small">Mix and match: 3 or more cases, 10% off every case. Free shipping from A$50. Prices in AUD. Ordering opens soon: adding to your bag saves your build so you can join the list.</p>
       <details class="creq-wrap" id="request"><summary>Don’t see your colour? Request one</summary><div data-colour-request="lab"></div></details>
     </div>
   </div>
@@ -146,7 +146,7 @@
       <tr><th>Size</th><td>33 × 17.6 × 80 mm body, about 90 mm closed</td></tr>
       <tr><th>Shape</th><td>Slot footprint with rounded short ends, flat top, crisp square edges</td></tr>
       <tr><th>Material</th><td>PLA body and lid, TPU gasket</td></tr>
-      <tr><th>Inside</th><td>Two slots. Fits two 1¼-size cones, up to 84 mm long</td></tr>
+      <tr><th>Inside</th><td>Two slots, each up to 84 mm long</td></tr>
       <tr><th>Seal</th><td>The gasket sits in a groove round the neck. The lid slides over it and seats on a 1.4 mm shoulder.</td></tr>
       <tr><th>Print</th><td>0.10 mm layers, so the surface is fine to the touch</td></tr>
       <tr><th>Care</th><td>Wipe clean. Keep it out of hot cars and the dishwasher.</td></tr>
@@ -160,7 +160,7 @@
   <details><summary>How does the seal work?</summary><p>A soft TPU gasket sits in a groove around the neck of the case. When you push the lid on, it squeezes the gasket evenly all the way round and seats on a small shoulder, so it closes snug and stays closed in a pocket.</p></details>
   <details><summary>Do textures change the fit?</summary><p>No. Every texture stops below the neck, so the gasket and lid fit are identical on every finish.</p></details>
   <details><summary>How does Custom work?</summary><p>Tell us the idea and we email a proof render. Nothing is printed until you approve it. Custom designs are personalised, so change-of-mind returns don't apply. Faulty items are always covered.</p></details>
-  <details><summary>Shipping and returns</summary><p>We ship across Australia with tracking. Unused Solid and Textured cases can be returned for a change of mind. Anything that arrives faulty is repaired, replaced or refunded, as Australian Consumer Law requires. See the <a href="policies.html#returns">returns policy</a>.</p></details>
+  <details><summary>Shipping and returns</summary><p>We ship across Australia with tracking: free on orders of A$50 or more, otherwise A$10. Spare seals on their own go by letter for A$4. Unused Solid and Textured cases can be returned for a change of mind. Anything that arrives faulty is repaired, replaced or refunded, as Australian Consumer Law requires. See the <a href="policies.html#returns">returns policy</a>.</p></details>
   <details><summary>When can I order?</summary><p>Ordering opens soon. Join the list below and we will tell you the day it does.</p></details>
 </div></section>
 </main>
@@ -187,10 +187,12 @@
 <div class="scrim" id="scrim"></div>
 <aside class="bag" id="bag" aria-label="Bag">
   <div class="top"><b>Bag</b><button type="button" id="closeBag">Close</button></div>
-  <div class="ship"><span id="shipMsg"></span><div class="bar"><i id="shipBar"></i></div></div>
+  <div class="ship"><span id="shipMsg"></span><div class="bar"><i id="shipBar"></i></div><p class="small multimsg" id="multiMsg"></p></div>
   <div class="items" id="bagItems"></div>
   <div class="foot">
-    <div class="row" id="rowPair" hidden><span>Pair offer</span><span id="pairAmt"></span></div>
+    <div class="addons" id="bagAddons" aria-label="Add-ons"></div>
+    <div class="row" id="rowMulti" hidden><span id="multiLabel">Mix and match</span><span id="multiAmt"></span></div>
+    <div class="row" id="rowShip" hidden><span>Shipping (Australia Post, tracked)</span><span id="shipAmt"></span></div>
     <div class="row total"><span>Estimated total</span><span id="bagTotal"></span></div>
     <form class="join" data-join="bag">
       <p class="small"><b>Ordering opens soon.</b> Leave your email and we'll tell you when your build can be ordered.</p>

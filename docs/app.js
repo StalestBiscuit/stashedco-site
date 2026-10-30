@@ -29,17 +29,30 @@
   let bag = [];
   try { bag = JSON.parse(localStorage.getItem('preview-bag') || '[]'); } catch (e) { bag = []; }
   if (!Array.isArray(bag)) bag = [];
-  bag = bag.filter(i => i && typeof i === 'object' && tierById(i.tier));
+  const addonById = id => (S.addons || []).find(a => a.id === id);
+  bag = bag.filter(i => i && typeof i === 'object' && (i.addon ? addonById(i.addon) : tierById(i.tier)));
 
   const safeImg = p => (/^img\/[\w/.-]+\.(jpg|png|webp)$/.test(String(p)) && !String(p).includes('..') ? p : 'img/lab/base.png');
   const save = () => { try { localStorage.setItem('preview-bag', JSON.stringify(bag)); } catch (e) {} };
 
+  const unitPrice = i => (i.addon ? addonById(i.addon).price : priceOf(i.tier));
+  function multibuyPct(nCases) {
+    const m = S.multibuy; if (!m || !m.active) return 0;
+    return m.tiers.reduce((p, t) => (nCases >= t.minCases ? Math.max(p, t.percentOff) : p), 0);
+  }
   function totals() {
-    const sub = bag.reduce((s, i) => s + priceOf(i.tier), 0);
-    const pair = S.bundles.find(b => b.id === 'pair' && b.active);
-    const pairOff = pair && bag.length > 1 ? pair.amountOffEachExtra * (bag.length - 1) : 0;
-    const total = Math.max(0, sub - pairOff);
-    return { sub, pairOff, total };
+    const cases = bag.filter(i => !i.addon), addons = bag.filter(i => i.addon);
+    const pct = multibuyPct(cases.length);
+    const caseSub = cases.reduce((s, i) => s + unitPrice(i), 0);
+    const multiOff = cases.reduce((s, i) => s + Math.round(unitPrice(i) * pct) / 100, 0);
+    const goods = caseSub - multiOff + addons.reduce((s, i) => s + unitPrice(i), 0);
+    const shipping = !bag.length ? 0 : !cases.length ? S.shippingSealsOnly : goods >= S.freeShippingFrom ? 0 : S.shippingFlat;
+    return { nCases: cases.length, pct, multiOff, goods, shipping, total: goods + shipping };
+  }
+  function nextMultibuy(nCases) {
+    const m = S.multibuy; if (!m || !m.active) return null;
+    const t = m.tiers.filter(t => t.minCases > nCases).sort((a, b) => a.minCases - b.minCases)[0];
+    return t ? { more: t.minCases - nCases, pct: t.percentOff } : null;
   }
 
   function renderBag() {
@@ -52,23 +65,46 @@
       const tile = document.createElement('div'); tile.className = 'tile';
       const im = document.createElement('img'); im.alt = ''; im.src = safeImg(i.img); tile.append(im);
       const mid = document.createElement('div');
-      const b = document.createElement('b'); b.textContent = `${S.productName} · ${tierById(i.tier).name}`;
+      const b = document.createElement('b'); b.textContent = i.addon ? addonById(i.addon).name : `${S.productName} · ${tierById(i.tier).name}`;
       const sp = document.createElement('span'); sp.textContent = String(i.label ?? '').slice(0, 200);
       const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = 'Remove';
       rm.onclick = () => { bag.splice(n, 1); save(); renderBag(); };
       mid.append(b, sp, document.createElement('br'), rm);
-      const pr = document.createElement('div'); pr.className = 'price'; pr.textContent = money(priceOf(i.tier));
+      const pr = document.createElement('div'); pr.className = 'price'; pr.textContent = money(unitPrice(i));
       row.append(tile, mid, pr);
       list.appendChild(row);
     });
     const t = totals();
-    $('#rowPair').hidden = !t.pairOff; $('#pairAmt').textContent = '−' + money(t.pairOff);
+    $('#rowMulti').hidden = !t.multiOff;
+    $('#multiLabel').textContent = `${S.multibuy?.label || 'Multi-buy'} (${t.pct}% off ${t.nCases} cases)`;
+    $('#multiAmt').textContent = '−' + money(t.multiOff);
+    $('#rowShip').hidden = !bag.length;
+    $('#shipAmt').textContent = t.shipping ? money(t.shipping) : 'Free';
     $('#bagTotal').textContent = money(t.total);
-    const ship = $('.bag .ship'); if (ship) ship.hidden = !S.freeShippingFrom;
-    const left = (S.freeShippingFrom || 0) - t.total;
-    $('#shipMsg').textContent = !bag.length ? `Free shipping over ${money(S.freeShippingFrom)}`
-      : left > 0 ? `${money(left)} away from free shipping` : 'Free shipping unlocked';
-    if (S.freeShippingFrom) $('#shipBar').style.width = Math.min(100, (t.total / S.freeShippingFrom) * 100) + '%';
+    const left = S.freeShippingFrom - t.goods;
+    $('#shipMsg').textContent = !bag.length ? `Free shipping on orders of ${money(S.freeShippingFrom)} or more`
+      : left > 0 ? `${money(left)} away from free shipping` : 'Free shipping on this order';
+    $('#shipBar').style.width = Math.min(100, (t.goods / S.freeShippingFrom) * 100) + '%';
+    const nx = nextMultibuy(t.nCases);
+    $('#multiMsg').textContent = nx && t.nCases ? `Add ${nx.more} more case${nx.more > 1 ? 's' : ''} to save ${nx.pct}% on every case` : '';
+    renderAddons();
+  }
+
+  function renderAddons() {
+    const box = $('#bagAddons'); if (!box) return;
+    box.textContent = '';
+    (S.addons || []).forEach(a => {
+      const row = document.createElement('div'); row.className = 'addon';
+      const im = document.createElement('img'); im.alt = ''; im.src = img(a.img);
+      const mid = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = `${a.name} · ${money(a.price)}`;
+      const sp = document.createElement('span'); sp.textContent = a.line;
+      mid.append(b, sp);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn ghost';
+      btn.textContent = a.inStock === false ? 'Coming soon' : 'Add'; btn.disabled = a.inStock === false;
+      btn.onclick = () => { bag.push({ addon: a.id, label: a.line, img: img(a.img) }); save(); renderBag(); };
+      row.append(im, mid, btn); box.append(row);
+    });
   }
 
   const scrim = $('#scrim'), drawer = $('#bag');
@@ -78,6 +114,7 @@
   if (scrim) { scrim.onclick = closeBag; $('#closeBag').onclick = closeBag; }
   const addToBag = item => { bag.push(item); save(); openBag(); };
   renderBag();
+  if (location.hash === '#bag' && drawer) openBag();
 
   const tiersEl = $('#tierRows');
   if (tiersEl && !tiersEl.children.length) S.tiers.forEach(t => {
@@ -179,9 +216,9 @@
       if (pre) { $$('a', cg).forEach(x => (x.hidden = filter !== 'all' && x.dataset.tier !== filter)); $$('#filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filter)); return; }
       cg.innerHTML = '';
       S.collection.filter(c => filter === 'all' || c.tier === filter).forEach(c => {
-        const a = document.createElement('a'); a.href = `index.html#lab=${c.go}`;
+        const a = document.createElement('a'); a.href = c.href || `index.html#lab=${c.go}`;
         a.innerHTML = `<div class="tile"><img loading="lazy" src="${img(c.img)}" alt="${c.name}"></div>
-          <b>${c.name}</b><span><em style="font-style:normal">${c.detail}</em><span class="price">${money(priceOf(c.tier))}</span></span>`;
+          <b>${c.name}</b><span><em style="font-style:normal">${c.detail}</em><span class="price">${money(c.price != null ? c.price : priceOf(c.tier))}</span></span>`;
         cg.appendChild(a);
       });
       $$('#filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filter));

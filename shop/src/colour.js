@@ -1,11 +1,9 @@
-// "Request a colour" validation (T026), shared by the shop Worker (src/app.js) and the local dev server
-// (brand/launch/dev-server.mjs). Pure: no storage, no network.
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 export const FINISHES = ['Matte', 'Basic (satin)', 'Silk / metallic', 'Wood-look', 'Marble / speckled', 'Gradient', 'Not sure'];
 export const PARTS = ['lid', 'body', 'both'];
-export const PHOTO_MAX = 750 * 1024;          // bytes after the browser's downscale (≤1024 px JPEG)
-export const MIN_FILL_MS = 3000;              // faster than this is a bot
-export const RATE = { max: 5, windowS: 3600 }; // per IP per hour
+export const PHOTO_MAX = 750 * 1024;
+export const MIN_FILL_MS = 3000;
+export const RATE = { max: 5, windowS: 3600 };
 
 const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const MAGIC = { jpeg: [0xff, 0xd8, 0xff], png: [0x89, 0x50, 0x4e, 0x47], webp: [0x52, 0x49, 0x46, 0x46] };
@@ -15,11 +13,10 @@ function b64bytes(b64) {
   return new Uint8Array(Buffer.from(b64, 'base64'));
 }
 
-// -> { ok: true, rec, photo? } | { ok: true, spam: true } | { ok: false, error }
 export function validateColour(d, now = new Date(), id = crypto.randomUUID().replace(/-/g, '').slice(0, 24)) {
   if (!d || typeof d !== 'object') return { ok: false, error: 'bad request' };
-  if (clean(d.website, 200)) return { ok: true, spam: true };                       // honeypot filled
-  if (!(Number(d.t) >= MIN_FILL_MS)) return { ok: true, spam: true };               // filled too fast / no timer
+  if (clean(d.website, 200)) return { ok: true, spam: true };
+  if (!(Number(d.t) >= MIN_FILL_MS)) return { ok: true, spam: true };
   const email = clean(d.email, 254).toLowerCase();
   if (!EMAIL.test(email)) return { ok: false, error: 'email' };
   const colour = clean(d.colour, 60);
@@ -42,4 +39,4 @@ export function validateColour(d, now = new Date(), id = crypto.randomUUID().rep
   return { ok: true, rec, photo };
 }
 
-export const validate = validateColour;   // name used by the dev server
+export const validate = validateColour;

@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS checkout_intents (
   status_token_sha256 TEXT NOT NULL UNIQUE,      -- SEC-PAY-6: the thanks page looks orders up by this, never by ref
   email TEXT,
   items_json TEXT NOT NULL,                      -- the priced lines we sent (no card data, ever)
-  subtotal_cents INTEGER NOT NULL, pair_off_cents INTEGER NOT NULL, code TEXT, code_off_cents INTEGER NOT NULL,
+  subtotal_cents INTEGER NOT NULL, multi_off_cents INTEGER NOT NULL, code TEXT, code_off_cents INTEGER NOT NULL,
   shipping_cents INTEGER NOT NULL, quoted_total_cents INTEGER NOT NULL,
   marketing_opt_in INTEGER NOT NULL DEFAULT 0,
   catalogue_version TEXT NOT NULL,
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS orders (
   status TEXT NOT NULL,                          -- paid | flagged | printing | packed | shipped | delivered | refunded | disputed
   flag_reason TEXT,
   email TEXT, ship_name TEXT, ship_address_json TEXT,
-  subtotal_cents INTEGER, pair_off_cents INTEGER, code TEXT, code_off_cents INTEGER, shipping_cents INTEGER,
+  subtotal_cents INTEGER, multi_off_cents INTEGER, code TEXT, code_off_cents INTEGER, shipping_cents INTEGER,
   total_cents INTEGER, paid_cents INTEGER, currency TEXT NOT NULL DEFAULT 'AUD',
   marketing_opt_in INTEGER NOT NULL DEFAULT 0,
   catalogue_version TEXT,

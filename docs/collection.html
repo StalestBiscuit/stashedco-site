@@ -43,6 +43,7 @@
     <button type="button" data-f="solid">Solid · A$20</button>
     <button type="button" data-f="textured">Textured · A$30</button>
     <button type="button" data-f="custom">Custom · A$45</button>
+    <button type="button" data-f="extra">Extras</button>
   </div>
   <div class="cgrid" id="cgrid"><a href="index.html#lab=solid:charcoal:charcoal" data-tier="solid"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/s1_charcoal_cad.jpg" alt="Charcoal"></div>
           <b>Charcoal</b><span><em style="font-style:normal">Matte charcoal, lid and body</em><span class="price">A$20</span></span></a>
@@ -85,7 +86,9 @@
 <a href="index.html#lab=custom:bands" data-tier="custom"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/c2_colourblock_cad.jpg" alt="Colour Bands"></div>
           <b>Colour Bands</b><span><em style="font-style:normal">Your colours, your order</em><span class="price">A$45</span></span></a>
 <a href="index.html#lab=custom:relief" data-tier="custom"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/c4_topo_stone_cad.jpg" alt="Relief"></div>
-          <b>Relief</b><span><em style="font-style:normal">Map or pattern relief</em><span class="price">A$45</span></span></a></div>
+          <b>Relief</b><span><em style="font-style:normal">Map or pattern relief</em><span class="price">A$45</span></span></a>
+<a href="index.html#bag" data-tier="extra"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/seals_10.jpg" alt="Replacement seals"></div>
+          <b>Replacement seals</b><span><em style="font-style:normal">Pack of 10 · coming soon</em><span class="price">A$5</span></span></a></div>
   <p class="small" style="margin-top:22px">Images are renders made from the real print files. Marble and gradient vary case to case, and Felt’s surface is simulated until we have a print photo.</p>
 </div></section>
 
@@ -108,10 +111,12 @@
 <div class="scrim" id="scrim"></div>
 <aside class="bag" id="bag" aria-label="Bag">
   <div class="top"><b>Bag</b><button type="button" id="closeBag">Close</button></div>
-  <div class="ship"><span id="shipMsg"></span><div class="bar"><i id="shipBar"></i></div></div>
+  <div class="ship"><span id="shipMsg"></span><div class="bar"><i id="shipBar"></i></div><p class="small multimsg" id="multiMsg"></p></div>
   <div class="items" id="bagItems"></div>
   <div class="foot">
-    <div class="row" id="rowPair" hidden><span>Pair offer</span><span id="pairAmt"></span></div>
+    <div class="addons" id="bagAddons" aria-label="Add-ons"></div>
+    <div class="row" id="rowMulti" hidden><span id="multiLabel">Mix and match</span><span id="multiAmt"></span></div>
+    <div class="row" id="rowShip" hidden><span>Shipping (Australia Post, tracked)</span><span id="shipAmt"></span></div>
     <div class="row total"><span>Estimated total</span><span id="bagTotal"></span></div>
     <form class="join" data-join="bag">
       <p class="small"><b>Ordering opens soon.</b> Leave your email and we'll tell you when your build can be ordered.</p>

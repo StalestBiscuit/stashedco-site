@@ -193,3 +193,11 @@ form.joinwide .small{grid-column:1/-1;margin:0}
 .creq-block .grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
 @media (max-width:760px){.creq .row2,.creq-block .grid{grid-template-columns:1fr}}
 .pol{max-width:70ch}.pol h2{font-size:26px;letter-spacing:-.02em;margin:36px 0 8px}.pol p,.pol li{color:var(--ink-2)}
+.bag .multimsg{margin:8px 0 0;color:var(--ink)}
+.bag .multimsg:empty{display:none}
+.bag .addons{display:grid;gap:8px}
+.bag .addon{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:var(--r1)}
+.bag .addon img{width:44px;height:55px;object-fit:cover;background:var(--tile)}
+.bag .addon b{display:block;font-size:13px}
+.bag .addon span{font-size:12px;color:var(--ink-2)}
+.bag .addon .btn{padding:8px 12px;font-size:13px}

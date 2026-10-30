@@ -145,15 +145,30 @@
       "name": "Relief pattern"
     }
   },
-  "pair": {
-    "active": false,
-    "offEachExtraCents": 500
+  "addons": {
+    "seals-10": {
+      "name": "Replacement seals",
+      "line": "Spare seals for your case · pack of 10 · fits every Double",
+      "cents": 500,
+      "inStock": false
+    }
+  },
+  "multibuy": {
+    "active": true,
+    "tiers": [
+      {
+        "minCases": 3,
+        "percentOff": 10
+      }
+    ]
   },
   "shipping": {
     "label": "Australia Post, tracked",
+    "freeLabel": "Free shipping (Australia Post, tracked)",
+    "letterLabel": "Australia Post letter (spare seals only)",
     "flatCents": 1000,
-    "freeFromCents": 4500,
-    "freeLabel": "Free shipping (Australia Post, tracked)"
+    "freeFromCents": 5000,
+    "sealsOnlyCents": 400
   },
   "limits": {
     "maxQtyPerLine": 10,
@@ -161,5 +176,5 @@
     "maxLines": 20,
     "briefMax": 500
   },
-  "version": "a2b29e33be85c41a"
+  "version": "4d2c01d1c201e33b"
 }

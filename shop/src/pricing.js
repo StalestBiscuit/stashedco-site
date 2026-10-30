@@ -1,18 +1,27 @@
-// Server-side pricing (SEC-PAY-3, finding F5). The browser sends only product/tier/options/qty and a code string;
-// everything with a number in it is decided here from the bundled catalogue. Unknown options or out-of-stock → 400.
 import { HttpError, clean } from './lib.js';
 
 const ID = /^[a-z0-9-]{1,40}$/;
-// Own-property lookups only: 'constructor', 'toString' etc. must never resolve through the prototype (security M1).
+
 const own = (map, k) => (typeof k === 'string' && Object.hasOwn(map, k) ? map[k] : undefined);
 
+const checkQty = (cat, qty) => {
+  if (typeof qty !== 'number' || !Number.isInteger(qty) || qty < 1 || qty > cat.limits.maxQtyPerLine) throw new HttpError(400, 'qty');
+  return qty;
+};
+
 function validateItem(cat, it) {
-  if (!it || typeof it !== 'object') throw new HttpError(400, 'item');
+  if (!it || typeof it !== 'object' || Array.isArray(it)) throw new HttpError(400, 'item');
+
+  const addon = own(cat.addons || {}, it.product);
+  if (addon) {
+    if (!Number.isInteger(addon.cents) || addon.cents <= 0) throw new HttpError(400, 'product');
+    if (!addon.inStock) throw new HttpError(400, 'out_of_stock');
+    return { product: it.product, kind: 'addon', tier: 'addon', options: {}, label: addon.line, name: addon.name, unitCents: addon.cents, qty: checkQty(cat, it.qty) };
+  }
   if (it.product !== cat.product.id) throw new HttpError(400, 'product');
   const tier = own(cat.tiers, it.tier);
   if (!tier || !Number.isInteger(tier.cents) || tier.cents <= 0) throw new HttpError(400, 'tier');
-  const qty = it.qty;   // a real number only: true, '1' and [1] don't count (security L2)
-  if (typeof qty !== 'number' || !Number.isInteger(qty) || qty < 1 || qty > cat.limits.maxQtyPerLine) throw new HttpError(400, 'qty');
+  const qty = checkQty(cat, it.qty);
   const o = it.options || {};
   let options, label;
   if (it.tier === 'solid') {
@@ -33,47 +42,43 @@ function validateItem(cat, it) {
     if (!brief) throw new HttpError(400, 'brief');
     options = { idea: o.idea, brief }; label = `${cat.ideas[o.idea].name} (proof before print)`;
   } else throw new HttpError(400, 'tier');
-  return { product: it.product, tier: it.tier, options, label, unitCents: tier.cents, qty };
+  return { product: it.product, kind: 'case', tier: it.tier, options, label, name: `${cat.product.name} · ${tier.name}`, unitCents: tier.cents, qty };
 }
 
-/**
- * codes: { CODE: { type: 'percent'|'amount', value, promoId } } from a Workers secret (never in public config).
- * Returns the priced quote. Provider lines carry the pair offer baked into unit prices (exact, no coupon maths);
- * a code is applied as the provider's promotion code, and the checkout route compares the provider's total to ours.
- */
+export function multibuyPercent(cat, nCases) {
+  if (!cat.multibuy?.active) return 0;
+  return cat.multibuy.tiers.reduce((p, t) => (Number.isInteger(t.minCases) && Number.isInteger(t.percentOff) && nCases >= t.minCases ? Math.max(p, t.percentOff) : p), 0);
+}
+
 export function quote(cat, items, code, codes = {}) {
   if (!Array.isArray(items) || !items.length || items.length > cat.limits.maxLines) throw new HttpError(400, 'items');
   const lines = items.map(it => validateItem(cat, it));
   const totalQty = lines.reduce((s, l) => s + l.qty, 0);
   if (totalQty > cat.limits.maxQtyPerOrder) throw new HttpError(400, 'qty');
 
-  // pair offer: the first case full price, every further case offEachExtraCents less (the cheapest tiers discounted
-  // last, so the full-price case is the cheapest one: the customer always gets the documented A$5 per extra case)
-  const units = lines.flatMap((l, i) => Array.from({ length: l.qty }, () => ({ i, cents: l.unitCents })));
-  const off = cat.pair.active ? cat.pair.offEachExtraCents : 0;
-  const fullIdx = off ? units.reduce((m, u, k) => (u.cents < units[m].cents ? k : m), 0) : -1;
-  const providerLines = [];
-  lines.forEach((l, i) => {
-    const mine = units.map((u, k) => ({ ...u, k })).filter(u => u.i === i);
-    const full = mine.filter(u => u.k === fullIdx).length, disc = mine.length - full;
-    const name = `${cat.product.name} · ${cat.tiers[l.tier].name}`;
-    if (full) providerLines.push({ name, description: l.label, unitCents: l.unitCents, qty: full });
-    if (disc) providerLines.push({ name, description: off ? `${l.label} (pair offer)` : l.label, unitCents: l.unitCents - off, qty: disc });
+  const nCases = lines.filter(l => l.kind === 'case').reduce((s, l) => s + l.qty, 0);
+  const pct = multibuyPercent(cat, nCases);
+  const providerLines = lines.map(l => {
+    const off = l.kind === 'case' ? Math.round(l.unitCents * pct / 100) : 0;
+    return { name: l.name, description: off ? `${l.label} (mix and match ${pct}% off)` : l.label, unitCents: l.unitCents - off, qty: l.qty };
   });
   const subtotal = lines.reduce((s, l) => s + l.unitCents * l.qty, 0);
-  const pairOff = off ? off * (totalQty - 1) : 0;
+  const multiOff = subtotal - providerLines.reduce((s, l) => s + l.unitCents * l.qty, 0);
 
   let codeOff = 0, promo = null, codeNorm = null;
   if (code) {
+    if (typeof code !== 'string') throw new HttpError(400, 'code');
     codeNorm = clean(code, 40).toUpperCase();
     const c = own(codes, codeNorm);
     if (!c) throw new HttpError(400, 'code');
-    const base = subtotal - pairOff;
+    const base = subtotal - multiOff;
     codeOff = c.type === 'percent' ? Math.round(base * c.value / 100) : Math.min(Math.round(c.value * 100), base);
     promo = c.promoId || null;
   }
-  const goods = subtotal - pairOff - codeOff;
+  const goods = subtotal - multiOff - codeOff;
   const s = cat.shipping;
-  const shipping = s.freeFromCents != null && goods >= s.freeFromCents ? { cents: 0, label: s.freeLabel } : { cents: s.flatCents, label: s.label };
-  return { lines, providerLines, subtotal, pairOff, code: codeNorm, codeOff, promoId: promo, shipping, total: goods + shipping.cents, version: cat.version };
+  const shipping = nCases === 0 ? { cents: s.sealsOnlyCents, label: s.letterLabel }
+    : goods >= s.freeFromCents ? { cents: 0, label: s.freeLabel } : { cents: s.flatCents, label: s.label };
+  return { lines, providerLines, subtotal, multiOff, pct, code: codeNorm, codeOff, promoId: promo, shipping,
+           total: goods + shipping.cents, version: cat.version };
 }
