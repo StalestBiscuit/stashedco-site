@@ -21,7 +21,7 @@ window.SITE = {
 
   joinEndpoint: /(\.pages\.dev|stashedco\.com\.au)$/.test(location.hostname) ? '/api/join' : null,
 
-  turnstileSiteKey: null,
+  turnstileSiteKey: '0x4AAAAAAFtPSyqKOJxGOQXw',
   contactEmail: null,
 
   showFilm: false,
