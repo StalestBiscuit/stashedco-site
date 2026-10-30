@@ -40,7 +40,7 @@ window.SITE = {
 
     { id: 'gradient', name: 'Gradient', price: 35,
       line: 'A colour fade from top to bottom, smooth or on a texture. Each one shifts slightly, so yours is one of a kind.',
-      examples: ['t4_gradient_rose_cad'] },
+      examples: ['t8_grad_ocean', 't8_grad_sunset_rib', 't8_grad_forest', 't4_gradient_rose_cad'] },
     { id: 'custom', name: 'Custom', price: 45,
       line: 'Your initials, your colours in bands, or a relief pattern of your own. You approve a proof before we print.',
       examples: ['c1_initials_gold_cad', 'c2_colourblock_cad', 'c4_topo_stone_cad'] }
@@ -88,10 +88,10 @@ window.SITE = {
   colourFinishes: ['Matte', 'Basic (satin)', 'Silk / metallic', 'Wood-look', 'Marble / speckled', 'Gradient', 'Not sure'],
 
   gradients: [
-    { id: 'mono',   name: 'Mono',   note: 'Black to charcoal to ash', bands: ['black', 'charcoal', 'ash'],     inStock: false },
-    { id: 'ocean',  name: 'Ocean',  note: 'Marine to sage to ivory',  bands: ['marine', 'sage', 'ivory'],      inStock: false },
-    { id: 'sunset', name: 'Sunset', note: 'Terracotta to champagne to ivory', bands: ['terracotta', 'champagne', 'ivory'], inStock: false },
-    { id: 'forest', name: 'Forest', note: 'Charcoal to sage to bone', bands: ['charcoal', 'sage', 'bone'],     inStock: false },
+    { id: 'mono', name: 'Mono', note: 'Black, ash and charcoal bands', bands: ['black', 'charcoal', 'ash'], img: 't8_grad_mono', imgRib: 't8_grad_mono_rib', inStock: false },
+    { id: 'ocean', name: 'Ocean', note: 'Marine, sage and ivory bands', bands: ['marine', 'sage', 'ivory'], img: 't8_grad_ocean', imgRib: 't8_grad_ocean_rib', inStock: false },
+    { id: 'sunset', name: 'Sunset', note: 'Terracotta, champagne and ivory bands', bands: ['terracotta', 'champagne', 'ivory'], img: 't8_grad_sunset', imgRib: 't8_grad_sunset_rib', inStock: false },
+    { id: 'forest', name: 'Forest', note: 'Charcoal, sage and bone bands', bands: ['charcoal', 'sage', 'bone'], img: 't8_grad_forest', imgRib: 't8_grad_forest_rib', inStock: false },
     { id: 'spool',  name: 'One of a kind', note: 'A true fade from a gradient spool · no two alike · lid and body differ', img: 't4_gradient_rose_cad', inStock: false }
   ],
 
@@ -118,6 +118,10 @@ window.SITE = {
     { name: 'Ribbed Sage',      tier: 'textured', img: 't1_ribbed_sage_cad',      detail: 'Fluted body · sage matte',      go: 'textured:ribbed' },
     { name: 'Wood-look',        tier: 'textured', img: 't6_woodlook_walnut',  detail: 'Modelled grain · coming soon',  go: 'textured:woodlook' },
     { name: 'Marble',           tier: 'textured', img: 't3_marble_charcoal_cad',  detail: 'Speckled white · charcoal lid', go: 'textured:marble' },
+    { name: 'Ocean gradient',  tier: 'gradient', img: 't8_grad_ocean',      detail: 'Marine, sage, ivory · coming soon',     go: 'gradient:ocean' },
+    { name: 'Sunset gradient', tier: 'gradient', img: 't8_grad_sunset_rib', detail: 'Ribbed bands · coming soon',             go: 'gradient:sunset' },
+    { name: 'Forest gradient', tier: 'gradient', img: 't8_grad_forest',     detail: 'Charcoal, sage, bone · coming soon',     go: 'gradient:forest' },
+    { name: 'Mono gradient',   tier: 'gradient', img: 't8_grad_mono_rib',   detail: 'Ribbed black bands · coming soon',       go: 'gradient:mono' },
     { name: 'One of a kind gradient', tier: 'gradient', img: 't4_gradient_rose_cad', detail: 'A true fade · coming soon', go: 'gradient:spool' },
     { name: 'Knurled',          tier: 'textured', img: 't5_knurled_cad',          detail: 'Soft grip knurl',          go: 'textured:knurled' },
     { name: 'Faceted',          tier: 'textured', img: 't5_faceted_cad',          detail: 'Flat planes, sharp creases',    go: 'textured:faceted' },

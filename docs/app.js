@@ -227,11 +227,12 @@
         const tex = st.gradTexture === 'smooth' ? null : fin(st.gradTexture);
         $$('#gradThumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.gradient));
         $$('#gradTexChips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.gradTexture));
-        const gimg = g.img || 't4_gradient_rose_cad';
+        const gimg = st.gradTexture === 'ribbed' && g.imgRib ? g.imgRib : g.img || 't4_gradient_rose_cad';
         shot.src = img(gimg); shot.alt = `${g.name}: ${g.note}`; pic = img(gimg);
         label = tex ? `${g.name} · ${tex.name}` : g.name;
         $('#gradNow').textContent = `${g.name} · ${g.note}` + (g.inStock === false ? ' · coming soon' : '');
-        $('#stageNote').textContent = !g.img ? `${g.name} render coming soon · colours on the swatch` : tex ? `Shown smooth; yours has the ${tex.name.toLowerCase()} texture` : 'Render from the print file';
+        $('#stageNote').textContent = !g.img ? `${g.name} render coming soon · colours on the swatch`
+          : tex && !(tex.id === 'ribbed' && g.imgRib) ? `Shown smooth; yours has the ${tex.name.toLowerCase()} texture` : 'Render from the print file';
         st._options = { gradient: g.id, texture: st.gradTexture };
         soon = g.inStock === false || (tex && tex.inStock === false);
       } else {
