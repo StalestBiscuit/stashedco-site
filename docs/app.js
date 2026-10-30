@@ -119,7 +119,7 @@
   const tiersEl = $('#tierRows');
   if (tiersEl && !tiersEl.children.length) S.tiers.forEach(t => {
     const row = document.createElement('div'); row.className = 'tier';
-    row.innerHTML = `<div><div class="label">${t.id === 'custom' ? 'Made with you' : t.id === 'textured' ? 'Texture or effect' : 'Colour'}</div>
+    row.innerHTML = `<div><div class="label">${({ custom: 'Made with you', textured: 'Texture + your colours', gradient: 'Colour fade' })[t.id] || 'Colour'}</div>
       <h3>${t.name}</h3><div class="amt">${money(priceOf(t.id))}</div><p>${t.line}</p>
       <a class="btn ghost" href="#lab" data-tier="${t.id}">Choose ${t.name}</a></div>
       <div class="strip" style="--n:${t.examples.length}">${t.examples.map(e => `<div class="tile"><img loading="lazy" src="${img(e)}" alt="${t.name} example"></div>`).join('')}</div>`;
@@ -128,7 +128,9 @@
 
   const lab = $('#lab');
   if (lab) {
-    const st = { tier: 'solid', lid: 'charcoal', body: 'charcoal', finish: 'ribbed', idea: 'initials' };
+    const st = { tier: 'solid', lid: 'charcoal', body: 'charcoal', finish: 'ribbed', idea: 'initials',
+                 texBody: 'sage', texLid: 'sage', gradient: (S.gradients || [])[0]?.id, gradTexture: 'smooth' };
+    const fin = id => S.finishes.find(f => f.id === id);
     const caseEl = $('#case'), shot = $('#shot');
     const sw = (el, part) => {
       el.innerHTML = '';
@@ -140,17 +142,30 @@
         el.appendChild(b);
       });
     };
-    sw($('#lidSw'), 'lid'); sw($('#bodySw'), 'body');
+    sw($('#lidSw'), 'lid'); sw($('#bodySw'), 'body'); sw($('#texBodySw'), 'texBody'); sw($('#texLidSw'), 'texLid');
     const thumbs = (el, list, key) => {
       el.innerHTML = '';
       list.forEach(o => {
         const b = document.createElement('button'); b.type = 'button'; b.dataset.id = o.id;
         b.setAttribute('aria-label', o.name + (o.inStock === false ? ' (coming soon)' : ''));
         b.innerHTML = `<img src="${img(o.img)}" alt="">` + (o.inStock === false ? '<i class="soon">Soon</i>' : '');
-        b.onclick = () => { st[key] = o.id; draw(); }; el.appendChild(b);
+        b.onclick = () => {
+          st[key] = o.id; if (key === 'finish' && o.preset) { st.texBody = o.preset.body; st.texLid = o.preset.lid; } draw();
+        }; el.appendChild(b);
       });
     };
-    thumbs($('#finThumbs'), S.finishes, 'finish'); thumbs($('#ideaThumbs'), S.customIdeas, 'idea');
+    thumbs($('#finThumbs'), S.finishes, 'finish'); thumbs($('#ideaThumbs'), S.customIdeas, 'idea'); thumbs($('#gradThumbs'), S.gradients || [], 'gradient');
+
+    const chips = (el, list, key) => {
+      if (!el) return; el.textContent = '';
+      list.forEach(o => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.id = o.id; b.textContent = o.name;
+        b.disabled = o.inStock === false; b.title = o.inStock === false ? `${o.name} · coming soon` : o.name;
+        b.onclick = () => { st[key] = o.id; draw(); }; el.append(b);
+      });
+    };
+    chips($('#texChips'), S.finishes, 'finish');
+    chips($('#gradTexChips'), [{ id: 'smooth', name: 'Smooth' }, ...S.finishes.filter(f => f.colourable)], 'gradTexture');
     const dev = $('#devChips');
     if (dev) dev.innerHTML = (S.texturesInDevelopment || []).map(t => `<span class="chip" title="${t.note}">${t.name}</span>`).join('');
     if (dev && !(S.texturesInDevelopment || []).length) dev.closest('.devlist').hidden = true;
@@ -173,16 +188,48 @@
         const known = { 'charcoal/charcoal': 's1_charcoal_cad', 'charcoal/bone': 's2_bone_charcoal_cad', 'ivory/terracotta': 's3_terracotta_ivory_cad', 'silver/marine': 's4_navy_silksilver_cad' };
         pic = known[`${st.lid}/${st.body}`] ? img(known[`${st.lid}/${st.body}`]) : 'img/lab/base.png';
         $('#stageNote').textContent = 'Colour preview';
+      } else if (st.tier === 'textured') {
+        const o = fin(st.finish);
+        const colourable = !!o.colourable;
+        $('#texColours').hidden = !colourable; $('#texFixed').hidden = colourable;
+        $$('#finThumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.finish));
+        $$('#texChips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.finish));
+        shot.src = img(o.img); shot.alt = `${o.name}: ${o.note}`; pic = img(o.img);
+        if (colourable) {
+          if (!fil(st.texBody)?.inStock) st.texBody = o.preset.body;
+          if (!fil(st.texLid)?.inStock) st.texLid = o.preset.lid;
+          const B = fil(st.texBody), L = fil(st.texLid);
+          $('#texBodyNow').textContent = `${B.name} · ${B.line}`; $('#texLidNow').textContent = `${L.name} · ${L.line}`;
+          $$('#texBodySw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.texBody));
+          $$('#texLidSw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.texLid));
+          label = `${o.name} · ${B.name} body · ${L.name} lid`;
+          const asShown = o.preset && o.preset.body === st.texBody && o.preset.lid === st.texLid;
+          $('#stageNote').textContent = asShown ? 'Render from the print file' : `Texture shown in ${fil(o.preset.body).name}; yours prints in your colours`;
+          st._options = { finish: o.id, body: st.texBody, lid: st.texLid };
+        } else {
+          label = o.name; $('#stageNote').textContent = 'Render from the print file'; st._options = { finish: o.id };
+        }
+        $('#finNow').textContent = `${o.name} · ${o.note}` + (o.inStock === false ? ' · coming soon' : '');
+        soon = o.inStock === false;
+      } else if (st.tier === 'gradient') {
+        const g = (S.gradients || []).find(x => x.id === st.gradient);
+        const tex = st.gradTexture === 'smooth' ? null : fin(st.gradTexture);
+        $$('#gradThumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.gradient));
+        $$('#gradTexChips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.gradTexture));
+        shot.src = img(g.img); shot.alt = `${g.name}: ${g.note}`; pic = img(g.img);
+        label = tex ? `${g.name} · ${tex.name}` : g.name;
+        $('#gradNow').textContent = `${g.name} · ${g.note}` + (g.inStock === false ? ' · coming soon' : '');
+        $('#stageNote').textContent = tex ? `Shown smooth; yours has the ${tex.name.toLowerCase()} texture` : 'Render from the print file';
+        st._options = { gradient: g.id, texture: st.gradTexture };
+        soon = g.inStock === false || (tex && tex.inStock === false);
       } else {
-        const list = st.tier === 'textured' ? S.finishes : S.customIdeas;
-        const key = st.tier === 'textured' ? 'finish' : 'idea';
-        const o = list.find(x => x.id === st[key]);
+        const o = S.customIdeas.find(x => x.id === st.idea);
         shot.src = img(o.img); shot.alt = `${o.name}: ${o.note}`;
-        $$(st.tier === 'textured' ? '#finThumbs button' : '#ideaThumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st[key]));
-        $(st.tier === 'textured' ? '#finNow' : '#ideaNow').textContent = `${o.name} · ${o.note}` + (o.inStock === false ? ' · coming soon' : '');
+        $$('#ideaThumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.idea));
+        $('#ideaNow').textContent = `${o.name} · ${o.note}`;
         label = o.name; pic = img(o.img);
         $('#stageNote').textContent = 'Render from the print file';
-        soon = o.inStock === false;
+        st._options = { idea: o.id };
       }
       const t = tierById(st.tier);
       $('#labTotal').textContent = money(priceOf(st.tier));
@@ -193,14 +240,16 @@
     }
     $('#addLab').onclick = () => {
       if (st.tier === 'custom' && !$('#brief').value.trim()) { toast('Add a line about your design first'); $('#brief').focus(); return; }
-      addToBag({ tier: st.tier, label: st._label + (st.tier === 'custom' ? ' (proof first)' : ''), img: st._pic });
+      const options = st.tier === 'solid' ? { lid: st.lid, body: st.body } : st.tier === 'custom' ? { ...st._options, brief: $('#brief').value.trim().slice(0, 500) } : st._options;
+      addToBag({ tier: st.tier, options, label: st._label + (st.tier === 'custom' ? ' (proof first)' : ''), img: st._pic });
     };
 
     const fromHash = () => {
-      const m = location.hash.match(/^#lab=(\w+):?([\w-]*):?([\w-]*)/); if (!m) return;
+      const m = location.hash.match(/^#lab=(\w+):?([\w-]*):?([\w-]*)/); if (!m || !tierById(m[1])) return;
       st.tier = m[1];
       if (m[1] === 'solid') { if (m[2]) st.lid = m[2]; if (m[3]) st.body = m[3]; }
-      if (m[1] === 'textured' && m[2]) st.finish = m[2];
+      if (m[1] === 'textured' && m[2] && fin(m[2])) { st.finish = m[2]; const o = fin(m[2]); if (o.preset) { st.texBody = o.preset.body; st.texLid = o.preset.lid; } }
+      if (m[1] === 'gradient' && m[2] && (S.gradients || []).some(g => g.id === m[2])) st.gradient = m[2];
       if (m[1] === 'custom' && m[2]) st.idea = m[2];
       draw(); lab.scrollIntoView();
     };
@@ -231,22 +280,48 @@
 
   const film = $('#film'); if (film) film.hidden = !S.showFilm;
 
-  $$('form[data-join]').forEach(f => f.addEventListener('submit', async e => {
-    e.preventDefault();
-    const msg = $('.joinmsg', f), btn = $('button[type=submit]', f);
-    const show = t => { msg.hidden = false; msg.textContent = t; };
-    if (!S.joinEndpoint) { show('The list opens in the next few days. Please check back soon.'); return; }
-    const data = Object.fromEntries(new FormData(f).entries());
-    data.kind = f.dataset.join; data.page = location.pathname;
-    if (f.dataset.join === 'bag') data.items = bag.map(i => `${tierById(i.tier).name}: ${i.label}`);
-    btn.disabled = true;
-    try {
-      const r = await fetch(S.joinEndpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
-      if (!r.ok) throw new Error(r.status);
-      f.reset(); show(f.dataset.join === 'contact' ? 'Thanks. We will reply to your email.' : "You're on the list. We'll tell you when ordering opens.");
-    } catch (err) { show('That did not go through. Please try again in a minute.'); }
-    btn.disabled = false;
+  let tsLoading = null;
+  const loadTurnstile = () => tsLoading || (tsLoading = new Promise((ok, no) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true;
+    sc.onload = () => ok(window.turnstile); sc.onerror = () => no(new Error('turnstile'));
+    document.head.append(sc);
   }));
+  function botCheck(form, action, before) {
+    if (!S.joinEndpoint || !S.turnstileSiteKey) return null;
+    const box = document.createElement('div'); box.className = 'ts';
+    (before || $('button[type=submit]', form)).before(box);
+    let id = null;
+    loadTurnstile().then(ts => { id = ts.render(box, { sitekey: S.turnstileSiteKey, action, size: 'flexible' }); }).catch(() => {});
+    return { token: () => (id !== null && window.turnstile ? window.turnstile.getResponse(id) || '' : ''),
+             reset: () => { if (id !== null && window.turnstile) window.turnstile.reset(id); } };
+  }
+  const CONSENT_VERSION = 'launch-v1';
+
+  $$('form[data-join]').forEach(f => {
+    const contact = f.dataset.join === 'contact';
+    const check = botCheck(f, contact ? 'contact' : 'join');
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const msg = $('.joinmsg', f), btn = $('button[type=submit]', f);
+      const show = t => { msg.hidden = false; msg.textContent = t; };
+      if (!S.joinEndpoint) { show('The list opens in the next few days. Please check back soon.'); return; }
+      const fd = Object.fromEntries(new FormData(f).entries());
+      const turnstile = check ? check.token() : '';
+      if (!turnstile) { show('Please complete the quick check above, then try again.'); return; }
+      const data = contact
+        ? { email: fd.email, message: fd.message, page: location.pathname, turnstile }
+        : { email: fd.email, consent_version: CONSENT_VERSION, page: location.pathname, turnstile };
+      btn.disabled = true;
+      try {
+        const r = await fetch(contact ? '/api/contact' : S.joinEndpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+        if (!r.ok) throw new Error(r.status);
+        f.reset(); show(contact ? 'Thanks. We will reply to your email.' : "You're on the list. We'll tell you when ordering opens.");
+      } catch (err) { show('That did not go through. Please try again in a minute.'); }
+      check && check.reset();
+      btn.disabled = false;
+    });
+  });
 
   const PHOTO_EDGE = 1024, PHOTO_MAX = 750 * 1024;
   const shrink = file => new Promise((ok, no) => {
@@ -283,6 +358,7 @@
       <p class="small joinmsg" role="status" hidden></p>`;
     box.appendChild(f);
     const t0 = Date.now(), msg = $('.joinmsg', f), btn = $('button[type=submit]', f);
+    const check = botCheck(f, 'colour', $('.buyrow', f));
     const show = (t, bad) => { msg.hidden = false; msg.textContent = t; msg.classList.toggle('bad', !!bad); };
     let hexTouched = false; $('input[type=color]', f).addEventListener('input', () => (hexTouched = true));
     f.addEventListener('submit', async e => {
@@ -298,14 +374,17 @@
         const file = $('input[type=file]', f).files[0];
         if (file) d.photo = await shrink(file).catch(err => { throw new Error('photo-' + err.message); });
         d.t = Date.now() - t0; d.page = location.pathname;
+        d.turnstile = check ? check.token() : '';
+        if (!d.turnstile) throw new Error('check');
         const r = await fetch(S.colourEndpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
         if (r.status === 429) throw new Error('rate');
         if (!r.ok) throw new Error(String(r.status));
-        f.reset(); hexTouched = false;
+        f.reset(); hexTouched = false; check && check.reset();
         show('Thanks, your colour is on the list. If we make it, we’ll email you once.');
       } catch (err) {
         show(err.message.startsWith('photo') ? 'That photo didn’t work. Try a JPG or PNG under 15 MB, or leave it out.'
           : err.message === 'rate' ? 'Thanks, we’ve got a few from you already. Try again in an hour.'
+          : err.message === 'check' ? 'Please complete the quick check above, then send again.'
           : 'That didn’t go through. Please try again in a minute.', true);
       }
       btn.disabled = false;

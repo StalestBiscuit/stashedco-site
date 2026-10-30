@@ -2,17 +2,15 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
-<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{brand} · Sealed pocket case</title>
-<link rel="canonical" href="https://stalestbiscuit.github.io/stashedco-site/">
+<link rel="canonical" href="https://stashedcoau.pages.dev/">
 <meta name="description" content="Stashed makes The Double, a sealed pocket case with crisp square edges. Solid colours from A$20, textures A$30, custom designs A$45.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stashed">
 <meta property="og:title" content="Stashed · The Double, a sealed pocket case">
 <meta property="og:description" content="Crisp edges, a sealed lid, finished your way. Solid A$20 · Textured A$30 · Custom A$45.">
-<meta property="og:image" content="https://stalestbiscuit.github.io/stashedco-site/img/og.jpg">
+<meta property="og:image" content="https://stashedcoau.pages.dev/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F1EFEB">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -50,10 +48,14 @@
       <h3>Solid</h3><div class="amt">A$20</div><p>One solid colour, or one colour for the lid and another for the body. Matte, basic or silk.</p>
       <a class="btn ghost" href="#lab" data-tier="solid">Choose Solid</a></div>
       <div class="strip" style="--n:4"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/s1_charcoal_cad.jpg" alt="Solid example"></div><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/s2_bone_charcoal_cad.jpg" alt="Solid example"></div><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/s3_terracotta_ivory_cad.jpg" alt="Solid example"></div><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/s4_navy_silksilver_cad.jpg" alt="Solid example"></div></div></div>
-<div class="tier"><div><div class="label">Texture or effect</div>
-      <h3>Textured</h3><div class="amt">A$30</div><p>A modelled texture or an effect filament: ribbed, knurled, wave, hex, faceted, wood-look, marble or gradient.</p>
+<div class="tier"><div><div class="label">Texture + your colours</div>
+      <h3>Textured</h3><div class="amt">A$30</div><p>Pick a texture, then your body and lid colours. Or start from a finished one: ribbed, linen, fluted, wood-look, marble and more.</p>
       <a class="btn ghost" href="#lab" data-tier="textured">Choose Textured</a></div>
-      <div class="strip" style="--n:4"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t1_ribbed_sage_cad.jpg" alt="Textured example"></div><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t6_woodlook_walnut.jpg" alt="Textured example"></div><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t3_marble_charcoal_cad.jpg" alt="Textured example"></div><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t4_gradient_rose_cad.jpg" alt="Textured example"></div></div></div>
+      <div class="strip" style="--n:4"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t1_ribbed_sage_cad.jpg" alt="Textured example"></div><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t7_linen_bone.jpg" alt="Textured example"></div><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t6_woodlook_walnut.jpg" alt="Textured example"></div><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t7_dot_marine.jpg" alt="Textured example"></div></div></div>
+<div class="tier"><div><div class="label">Colour fade</div>
+      <h3>Gradient</h3><div class="amt">A$35</div><p>A colour fade from top to bottom, smooth or on a texture. Each one shifts slightly, so yours is one of a kind.</p>
+      <a class="btn ghost" href="#lab" data-tier="gradient">Choose Gradient</a></div>
+      <div class="strip" style="--n:1"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t4_gradient_rose_cad.jpg" alt="Gradient example"></div></div></div>
 <div class="tier"><div><div class="label">Made with you</div>
       <h3>Custom</h3><div class="amt">A$45</div><p>Your initials, your colours in bands, or a relief pattern of your own. You approve a proof before we print.</p>
       <a class="btn ghost" href="#lab" data-tier="custom">Choose Custom</a></div>
@@ -84,6 +86,7 @@
       <div class="tabs" id="tabs" role="tablist">
         <button type="button" role="tab" data-tier="solid"><b>Solid</b><span>A$20</span></button>
         <button type="button" role="tab" data-tier="textured"><b>Textured</b><span>A$30</span></button>
+        <button type="button" role="tab" data-tier="gradient"><b>Gradient</b><span>A$35</span></button>
         <button type="button" role="tab" data-tier="custom"><b>Custom</b><span>A$45</span></button>
       </div>
 
@@ -94,10 +97,22 @@
       </div>
 
       <div data-pane="textured" hidden>
-        <div class="opt"><h3>Finish</h3><div class="now" id="finNow"></div><div class="thumbs" id="finThumbs"></div></div>
+        <div class="opt"><h3>Start from a finished one</h3><div class="now" id="finNow"></div><div class="thumbs" id="finThumbs"></div></div>
+        <div class="opt"><h3>Texture</h3><div class="chips pick" id="texChips"></div></div>
+        <div id="texColours">
+          <div class="opt"><h3>Body colour</h3><div class="now" id="texBodyNow"></div><div class="sw" id="texBodySw"></div></div>
+          <div class="opt"><h3>Lid colour</h3><div class="now" id="texLidNow"></div><div class="sw" id="texLidSw"></div></div>
+        </div>
+        <p class="small" id="texFixed" hidden>This finish comes in the colours shown.</p>
         <p class="small">Marble and gradient filaments vary from case to case, so yours will be one of a kind.</p>
         <div class="opt devlist"><h3>In development</h3><div class="chips" id="devChips"></div>
           <p class="small">New textures being modelled now. They join the list above once they have been printed and photographed.</p></div>
+      </div>
+
+      <div data-pane="gradient" hidden>
+        <div class="opt"><h3>Gradient</h3><div class="now" id="gradNow"></div><div class="thumbs" id="gradThumbs"></div></div>
+        <div class="opt"><h3>Surface</h3><div class="chips pick" id="gradTexChips"></div></div>
+        <p class="small">Every gradient shifts a little from case to case, so yours will be one of a kind. More gradients are on the way.</p>
       </div>
 
       <div data-pane="custom" hidden>
@@ -160,7 +175,7 @@
   <details><summary>How does the seal work?</summary><p>A soft TPU gasket sits in a groove around the neck of the case. When you push the lid on, it squeezes the gasket evenly all the way round and seats on a small shoulder, so it closes snug and stays closed in a pocket.</p></details>
   <details><summary>Do textures change the fit?</summary><p>No. Every texture stops below the neck, so the gasket and lid fit are identical on every finish.</p></details>
   <details><summary>How does Custom work?</summary><p>Tell us the idea and we email a proof render. Nothing is printed until you approve it. Custom designs are personalised, so change-of-mind returns don't apply. Faulty items are always covered.</p></details>
-  <details><summary>Shipping and returns</summary><p>We ship across Australia with tracking: free on orders of A$50 or more, otherwise A$10. Spare seals on their own go by letter for A$4. Unused Solid and Textured cases can be returned for a change of mind. Anything that arrives faulty is repaired, replaced or refunded, as Australian Consumer Law requires. See the <a href="policies.html#returns">returns policy</a>.</p></details>
+  <details><summary>Shipping and returns</summary><p>We ship across Australia with tracking: free on orders of A$50 or more, otherwise A$10. Spare seals on their own go by letter for A$4. Dispatch is 3–5 business days (Custom: 7–10 after you approve the proof). Unused cases can be returned within 14 days for a change of mind, except Custom. Anything that arrives faulty is repaired, replaced or refunded, as Australian Consumer Law requires. See the <a href="policies.html#returns">returns policy</a>.</p></details>
   <details><summary>When can I order?</summary><p>Ordering opens soon. Join the list below and we will tell you the day it does.</p></details>
 </div></section>
 </main>

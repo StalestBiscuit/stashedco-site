@@ -3,7 +3,7 @@ import { json, text, HttpError, readJson, verifyTurnstile, overLimit, securityEv
 import { quote } from './pricing.js';
 import { validateColour } from './colour.js';
 import { provider } from '../providers/index.js';
-import catalogue from '../catalogue.json' with { type: 'json' };
+import catalogue from '../catalogue.js';
 
 const KB = 1024;
 const CONSENT_TEXTS = { 'launch-v1': 'We keep your email only to tell you when ordering opens. Nothing is sent automatically.' };
@@ -46,7 +46,9 @@ async function checkout(req, env, deps) {
   if (env.CHECKOUT_OPEN !== 'true') throw new HttpError(503, 'checkout_closed');
   const { d, ipH } = await publicWrite(req, env, deps, { maxBytes: 16 * KB, action: 'checkout', limit: { max: 20, windowS: 3600 } });
   const codes = JSON.parse(env.DISCOUNT_CODES || '{}');
-  const q = quote(catalogue, d.items, d.code, codes);
+  let q;
+  try { q = quote(catalogue, d.items, d.code, codes); }
+  catch (e) { if (e.badCodeConfig) await securityEvent(env, 'bad_code_config', { ipH }); throw e; }
   const email = d.email ? clean(d.email, 254).toLowerCase() : null;
   if (email && !EMAIL.test(email)) throw new HttpError(400, 'email');
   const { adapter } = provider(env);
@@ -64,9 +66,10 @@ async function checkout(req, env, deps) {
     throw new HttpError(409, 'price_changed');
   }
   await env.DB.prepare(`INSERT INTO checkout_intents (id, provider, provider_session_id, ref, status_token_sha256, email, items_json,
-      subtotal_cents, multi_off_cents, code, code_off_cents, shipping_cents, quoted_total_cents, marketing_opt_in, catalogue_version, created_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(intentId, adapter.name, s.sessionId, ref, tokenHash, email, JSON.stringify(q.lines),
-      q.subtotal, q.multiOff, q.code, q.codeOff, q.shipping.cents, s.amountTotal, 0, q.version, nowIso()).run();
+      subtotal_cents, multi_off_cents, code, code_off_cents, shipping_cents, quoted_total_cents, marketing_opt_in, discount_won, catalogue_version, created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(intentId, adapter.name, s.sessionId, ref, tokenHash, email, JSON.stringify(q.lines),
+      q.subtotal, q.multiOff, q.code, q.codeOff, q.shipping.cents, s.amountTotal, 0,
+      q.codeOff ? 'code' : q.multiOff ? 'multibuy' : null, q.version, nowIso()).run();
   return json({ ok: true, url: s.url });
 }
 

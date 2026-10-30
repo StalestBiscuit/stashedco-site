@@ -13,6 +13,10 @@
       "name": "Textured",
       "cents": 3000
     },
+    "gradient": {
+      "name": "Gradient",
+      "cents": 3500
+    },
     "custom": {
       "name": "Custom",
       "cents": 4500
@@ -71,66 +75,134 @@
   "finishes": {
     "ribbed": {
       "name": "Ribbed",
-      "inStock": true
+      "inStock": true,
+      "colourable": true,
+      "preset": {
+        "body": "sage",
+        "lid": "sage"
+      }
     },
     "woodlook": {
       "name": "Wood-look",
-      "inStock": false
+      "inStock": false,
+      "colourable": false,
+      "preset": null
     },
     "marble": {
       "name": "Marble",
-      "inStock": true
-    },
-    "gradient": {
-      "name": "Gradient",
-      "inStock": true
+      "inStock": true,
+      "colourable": false,
+      "preset": null
     },
     "knurled": {
       "name": "Knurled",
-      "inStock": true
+      "inStock": true,
+      "colourable": true,
+      "preset": {
+        "body": "ivory",
+        "lid": "ivory"
+      }
     },
     "wave": {
       "name": "Wave",
-      "inStock": true
+      "inStock": true,
+      "colourable": true,
+      "preset": {
+        "body": "ivory",
+        "lid": "ivory"
+      }
     },
     "hex": {
       "name": "Hex",
-      "inStock": true
+      "inStock": true,
+      "colourable": true,
+      "preset": {
+        "body": "ivory",
+        "lid": "ivory"
+      }
     },
     "faceted": {
       "name": "Faceted",
-      "inStock": true
+      "inStock": true,
+      "colourable": true,
+      "preset": {
+        "body": "ivory",
+        "lid": "ivory"
+      }
     },
     "linen": {
       "name": "Linen",
-      "inStock": true
+      "inStock": true,
+      "colourable": true,
+      "preset": {
+        "body": "bone",
+        "lid": "bone"
+      }
     },
     "diamond": {
       "name": "Diamond",
-      "inStock": true
+      "inStock": true,
+      "colourable": true,
+      "preset": {
+        "body": "charcoal",
+        "lid": "charcoal"
+      }
     },
     "fluted": {
       "name": "Fluted",
-      "inStock": true
+      "inStock": true,
+      "colourable": true,
+      "preset": {
+        "body": "ivory",
+        "lid": "ivory"
+      }
     },
     "brushed": {
       "name": "Brushed",
-      "inStock": true
+      "inStock": true,
+      "colourable": true,
+      "preset": {
+        "body": "silver",
+        "lid": "silver"
+      }
     },
     "pinstripe": {
       "name": "Pinstripe",
-      "inStock": true
+      "inStock": true,
+      "colourable": true,
+      "preset": {
+        "body": "sage",
+        "lid": "sage"
+      }
     },
     "herringbone": {
       "name": "Herringbone",
-      "inStock": false
+      "inStock": false,
+      "colourable": false,
+      "preset": null
     },
     "dot": {
       "name": "Dot grid",
-      "inStock": true
+      "inStock": true,
+      "colourable": true,
+      "preset": {
+        "body": "marine",
+        "lid": "marine"
+      }
     },
     "felt": {
       "name": "Felt",
+      "inStock": false,
+      "colourable": true,
+      "preset": {
+        "body": "ash",
+        "lid": "ash"
+      }
+    }
+  },
+  "gradients": {
+    "ivory-rose": {
+      "name": "Ivory to rose",
       "inStock": false
     }
   },
@@ -176,5 +248,5 @@
     "maxLines": 20,
     "briefMax": 500
   },
-  "version": "4d2c01d1c201e33b"
+  "version": "99ebe76f79470d01"
 }

@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS checkout_intents (
   subtotal_cents INTEGER NOT NULL, multi_off_cents INTEGER NOT NULL, code TEXT, code_off_cents INTEGER NOT NULL,
   shipping_cents INTEGER NOT NULL, quoted_total_cents INTEGER NOT NULL,
   marketing_opt_in INTEGER NOT NULL DEFAULT 0,
+  discount_won TEXT,                             -- 'multibuy' | 'code' | NULL (codes never stack with mix and match)
   catalogue_version TEXT NOT NULL,
   created_at TEXT NOT NULL
 );

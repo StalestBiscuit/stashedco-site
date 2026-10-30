@@ -20,11 +20,13 @@ window.SITE = {
   announce: 'Ordering opens soon · join the list',
 
   joinEndpoint: /(\.pages\.dev|stashedco\.com\.au)$/.test(location.hostname) ? '/api/join' : null,
+
+  turnstileSiteKey: null,
   contactEmail: null,
 
   showFilm: false,
 
-  sale: { active: false, label: '', percentOff: 0, tiers: ['solid', 'textured', 'custom'], endsAt: null },
+  sale: { active: false, label: '', percentOff: 0, tiers: ['solid', 'textured', 'gradient', 'custom'], endsAt: null },
 
   multibuy: { active: true, label: 'Mix and match', tiers: [{ minCases: 3, percentOff: 10 }] },
 
@@ -33,8 +35,12 @@ window.SITE = {
       line: 'One solid colour, or one colour for the lid and another for the body. Matte, basic or silk.',
       examples: ['s1_charcoal_cad', 's2_bone_charcoal_cad', 's3_terracotta_ivory_cad', 's4_navy_silksilver_cad'] },
     { id: 'textured', name: 'Textured', price: 30,
-      line: 'A modelled texture or an effect filament: ribbed, knurled, wave, hex, faceted, wood-look, marble or gradient.',
-      examples: ['t1_ribbed_sage_cad', 't6_woodlook_walnut', 't3_marble_charcoal_cad', 't4_gradient_rose_cad'] },
+      line: 'Pick a texture, then your body and lid colours. Or start from a finished one: ribbed, linen, fluted, wood-look, marble and more.',
+      examples: ['t1_ribbed_sage_cad', 't7_linen_bone', 't6_woodlook_walnut', 't7_dot_marine'] },
+
+    { id: 'gradient', name: 'Gradient', price: 35,
+      line: 'A colour fade from top to bottom, smooth or on a texture. Each one shifts slightly, so yours is one of a kind.',
+      examples: ['t4_gradient_rose_cad'] },
     { id: 'custom', name: 'Custom', price: 45,
       line: 'Your initials, your colours in bands, or a relief pattern of your own. You approve a proof before we print.',
       examples: ['c1_initials_gold_cad', 'c2_colourblock_cad', 'c4_topo_stone_cad'] }
@@ -56,24 +62,23 @@ window.SITE = {
   ],
 
   finishes: [
-    { id: 'ribbed',   name: 'Ribbed',      note: 'Vertical flutes · sage matte',   img: 't1_ribbed_sage_cad' },
+    { id: 'ribbed',   name: 'Ribbed',      note: 'Vertical flutes · sage matte',   img: 't1_ribbed_sage_cad', colourable: true, preset: { body: 'sage', lid: 'sage' } },
 
-    { id: 'woodlook', name: 'Wood-look', note: 'Modelled grain · wood-tone matte · charcoal lid', img: 't6_woodlook_walnut', inStock: false },
-    { id: 'marble',   name: 'Marble',      note: 'Speckled white · every one differs', img: 't3_marble_charcoal_cad' },
-    { id: 'gradient', name: 'Gradient',    note: 'Ivory to rose · fade varies case to case', img: 't4_gradient_rose_cad' },
-    { id: 'knurled',  name: 'Knurled',     note: 'Soft grip knurl · ivory matte',      img: 't5_knurled_cad' },
-    { id: 'wave',     name: 'Wave',        note: 'Horizontal ridges · ivory matte', img: 't5_wave_cad' },
-    { id: 'hex',      name: 'Hex',         note: 'Raised honeycomb · ivory matte',  img: 't5_hex_cad' },
-    { id: 'faceted',  name: 'Faceted',     note: 'Flat planes, sharp creases',      img: 't5_faceted_cad' },
+    { id: 'woodlook', name: 'Wood-look', note: 'Modelled grain · wood-tone matte · charcoal lid', img: 't6_woodlook_walnut', inStock: false, colourable: false },
+    { id: 'marble',   name: 'Marble',      note: 'Speckled white · every one differs', img: 't3_marble_charcoal_cad', colourable: false },
+    { id: 'knurled',  name: 'Knurled',     note: 'Soft grip knurl · ivory matte',      img: 't5_knurled_cad', colourable: true, preset: { body: 'ivory', lid: 'ivory' } },
+    { id: 'wave',     name: 'Wave',        note: 'Horizontal ridges · ivory matte', img: 't5_wave_cad', colourable: true, preset: { body: 'ivory', lid: 'ivory' } },
+    { id: 'hex',      name: 'Hex',         note: 'Raised honeycomb · ivory matte',  img: 't5_hex_cad', colourable: true, preset: { body: 'ivory', lid: 'ivory' } },
+    { id: 'faceted',  name: 'Faceted',     note: 'Flat planes, sharp creases',      img: 't5_faceted_cad', colourable: true, preset: { body: 'ivory', lid: 'ivory' } },
 
-    { id: 'linen',       name: 'Linen',       note: 'Woven cross-hatch · bone matte',       img: 't7_linen_bone',          inStock: true },
-    { id: 'diamond',     name: 'Diamond',     note: 'Crisp diamond grip · charcoal matte',  img: 't7_diamond_charcoal',    inStock: true },
-    { id: 'fluted',      name: 'Fluted',      note: 'Recessed column flutes · ivory matte', img: 't7_fluted_ivory',        inStock: true },
-    { id: 'brushed',     name: 'Brushed',     note: 'Subtle brushed striations · silk silver',    img: 't7_brushed_silver',      inStock: true },
-    { id: 'pinstripe',   name: 'Pinstripe',   note: 'Fine horizontal grooves · sage matte', img: 't7_pinstripe_sage',      inStock: true },
-    { id: 'herringbone', name: 'Herringbone', note: 'Chevron ridges · wood-tone matte',     img: 't7_herringbone_caramel', inStock: false },
-    { id: 'dot',         name: 'Dot grid',    note: 'Raised dome grid · marine matte',      img: 't7_dot_marine',          inStock: true },
-    { id: 'felt',        name: 'Felt',        note: 'Soft fuzzy surface · stone',           img: 't7_felt_stone',          inStock: false }
+    { id: 'linen',       name: 'Linen',       note: 'Woven cross-hatch · bone matte',       img: 't7_linen_bone',          inStock: true, colourable: true, preset: { body: 'bone', lid: 'bone' } },
+    { id: 'diamond',     name: 'Diamond',     note: 'Crisp diamond grip · charcoal matte',  img: 't7_diamond_charcoal',    inStock: true, colourable: true, preset: { body: 'charcoal', lid: 'charcoal' } },
+    { id: 'fluted',      name: 'Fluted',      note: 'Recessed column flutes · ivory matte', img: 't7_fluted_ivory',        inStock: true, colourable: true, preset: { body: 'ivory', lid: 'ivory' } },
+    { id: 'brushed',     name: 'Brushed',     note: 'Subtle brushed striations · silk silver',    img: 't7_brushed_silver',      inStock: true, colourable: true, preset: { body: 'silver', lid: 'silver' } },
+    { id: 'pinstripe',   name: 'Pinstripe',   note: 'Fine horizontal grooves · sage matte', img: 't7_pinstripe_sage',      inStock: true, colourable: true, preset: { body: 'sage', lid: 'sage' } },
+    { id: 'herringbone', name: 'Herringbone', note: 'Chevron ridges · wood-tone matte',     img: 't7_herringbone_caramel', inStock: false, colourable: false },
+    { id: 'dot',         name: 'Dot grid',    note: 'Raised dome grid · marine matte',      img: 't7_dot_marine',          inStock: true, colourable: true, preset: { body: 'marine', lid: 'marine' } },
+    { id: 'felt',        name: 'Felt',        note: 'Soft fuzzy surface · stone',           img: 't7_felt_stone',          inStock: false, colourable: true, preset: { body: 'ash', lid: 'ash' } }
   ],
 
   texturesInDevelopment: [],
@@ -81,6 +86,10 @@ window.SITE = {
   colourEndpoint: /(\.pages\.dev|stashedco\.com\.au)$/.test(location.hostname) ? '/api/colour'
     : /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.port === '8802' ? '/api/colour' : null,
   colourFinishes: ['Matte', 'Basic (satin)', 'Silk / metallic', 'Wood-look', 'Marble / speckled', 'Gradient', 'Not sure'],
+
+  gradients: [
+    { id: 'ivory-rose', name: 'Ivory to rose', note: 'Soft fade · varies case to case', img: 't4_gradient_rose_cad', inStock: false }
+  ],
 
   customIdeas: [
     { id: 'initials', name: 'Initials',       note: 'Recessed and gold-filled on the front', img: 'c1_initials_gold_cad' },
@@ -105,7 +114,7 @@ window.SITE = {
     { name: 'Ribbed Sage',      tier: 'textured', img: 't1_ribbed_sage_cad',      detail: 'Fluted body · sage matte',      go: 'textured:ribbed' },
     { name: 'Wood-look',        tier: 'textured', img: 't6_woodlook_walnut',  detail: 'Modelled grain · coming soon',  go: 'textured:woodlook' },
     { name: 'Marble',           tier: 'textured', img: 't3_marble_charcoal_cad',  detail: 'Speckled white · charcoal lid', go: 'textured:marble' },
-    { name: 'Rose Gradient',    tier: 'textured', img: 't4_gradient_rose_cad',    detail: 'Ivory to rose fade',            go: 'textured:gradient' },
+    { name: 'Rose Gradient',    tier: 'gradient', img: 't4_gradient_rose_cad',    detail: 'Ivory to rose fade',            go: 'gradient:ivory-rose' },
     { name: 'Knurled',          tier: 'textured', img: 't5_knurled_cad',          detail: 'Soft grip knurl',          go: 'textured:knurled' },
     { name: 'Faceted',          tier: 'textured', img: 't5_faceted_cad',          detail: 'Flat planes, sharp creases',    go: 'textured:faceted' },
     { name: 'Linen',            tier: 'textured', img: 't7_linen_bone',          detail: 'Woven cross-hatch',  go: 'textured:linen' },
