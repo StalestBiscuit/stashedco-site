@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://stalestbiscuit.github.io/stashedco-site/sitemap.xml

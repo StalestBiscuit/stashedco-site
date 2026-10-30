@@ -1,0 +1,165 @@
+{
+  "product": {
+    "id": "the-double",
+    "name": "The Double",
+    "descriptor": "Sealed pocket case"
+  },
+  "tiers": {
+    "solid": {
+      "name": "Solid",
+      "cents": 2000
+    },
+    "textured": {
+      "name": "Textured",
+      "cents": 3000
+    },
+    "custom": {
+      "name": "Custom",
+      "cents": 4500
+    }
+  },
+  "filaments": {
+    "charcoal": {
+      "name": "Charcoal",
+      "inStock": true
+    },
+    "black": {
+      "name": "Black",
+      "inStock": true
+    },
+    "bone": {
+      "name": "Bone White",
+      "inStock": true
+    },
+    "ivory": {
+      "name": "Ivory White",
+      "inStock": true
+    },
+    "ash": {
+      "name": "Ash Grey",
+      "inStock": true
+    },
+    "terracotta": {
+      "name": "Terracotta",
+      "inStock": true
+    },
+    "sage": {
+      "name": "Sage",
+      "inStock": true
+    },
+    "marine": {
+      "name": "Marine Blue",
+      "inStock": true
+    },
+    "silver": {
+      "name": "Silk Silver",
+      "inStock": true
+    },
+    "champagne": {
+      "name": "Champagne",
+      "inStock": true
+    },
+    "gold": {
+      "name": "Silk Gold",
+      "inStock": true
+    },
+    "sakura": {
+      "name": "Sakura Pink",
+      "inStock": false
+    }
+  },
+  "finishes": {
+    "ribbed": {
+      "name": "Ribbed",
+      "inStock": true
+    },
+    "woodlook": {
+      "name": "Wood-look",
+      "inStock": false
+    },
+    "marble": {
+      "name": "Marble",
+      "inStock": true
+    },
+    "gradient": {
+      "name": "Gradient",
+      "inStock": true
+    },
+    "knurled": {
+      "name": "Knurled",
+      "inStock": true
+    },
+    "wave": {
+      "name": "Wave",
+      "inStock": true
+    },
+    "hex": {
+      "name": "Hex",
+      "inStock": true
+    },
+    "faceted": {
+      "name": "Faceted",
+      "inStock": true
+    },
+    "linen": {
+      "name": "Linen",
+      "inStock": true
+    },
+    "diamond": {
+      "name": "Diamond",
+      "inStock": true
+    },
+    "fluted": {
+      "name": "Fluted",
+      "inStock": true
+    },
+    "brushed": {
+      "name": "Brushed",
+      "inStock": true
+    },
+    "pinstripe": {
+      "name": "Pinstripe",
+      "inStock": true
+    },
+    "herringbone": {
+      "name": "Herringbone",
+      "inStock": false
+    },
+    "dot": {
+      "name": "Dot grid",
+      "inStock": true
+    },
+    "felt": {
+      "name": "Felt",
+      "inStock": false
+    }
+  },
+  "ideas": {
+    "initials": {
+      "name": "Initials"
+    },
+    "bands": {
+      "name": "Colour bands"
+    },
+    "relief": {
+      "name": "Relief pattern"
+    }
+  },
+  "pair": {
+    "active": false,
+    "offEachExtraCents": 500
+  },
+  "shipping": {
+    "label": "Australia Post, tracked",
+    "flatCents": 1000,
+    "freeFromCents": 4500,
+    "freeLabel": "Free shipping (Australia Post, tracked)"
+  },
+  "limits": {
+    "maxQtyPerLine": 10,
+    "maxQtyPerOrder": 20,
+    "maxLines": 20,
+    "briefMax": 500
+  },
+  "version": "a2b29e33be85c41a"
+}

@@ -1,0 +1,280 @@
+(() => {
+  const S = window.SITE;
+  const $ = (q, el = document) => el.querySelector(q);
+  const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+  const money = n => 'A$' + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0);
+  const img = id => `img/fin/${id}.jpg`;
+  const tierById = id => S.tiers.find(t => t.id === id);
+  const fil = id => S.filaments.find(f => f.id === id);
+
+  const brand = S.brandName || S.productName;
+  $$('[data-brand]').forEach(el => (el.textContent = brand));
+  if (S.logo) $$('.wordmark[data-brand]').forEach(el => (el.innerHTML = `<img src="${S.logo}" alt="${brand}">`));
+  document.title = document.title.replace('{brand}', brand);
+
+  const saleOn = t => S.sale.active && S.sale.tiers.includes(t) && (!S.sale.endsAt || new Date(S.sale.endsAt) > new Date());
+  const priceOf = t => { const p = tierById(t).price; return saleOn(t) ? p * (1 - S.sale.percentOff / 100) : p; };
+
+  const ann = $('#announce');
+  if (ann) {
+    const bits = [];
+    if (S.sale.active && S.sale.label) bits.push(S.sale.label);
+    if (S.announce) bits.push(S.announce);
+    if (S.freeShippingFrom) bits.push(`Free shipping over ${money(S.freeShippingFrom)}`);
+    ann.textContent = bits.join('  ·  ');
+  }
+
+  const toast = t => { const el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800); };
+
+  let bag = [];
+  try { bag = JSON.parse(localStorage.getItem('preview-bag') || '[]'); } catch (e) { bag = []; }
+  if (!Array.isArray(bag)) bag = [];
+  bag = bag.filter(i => i && typeof i === 'object' && tierById(i.tier));
+
+  const safeImg = p => (/^img\/[\w/.-]+\.(jpg|png|webp)$/.test(String(p)) && !String(p).includes('..') ? p : 'img/lab/base.png');
+  const save = () => { try { localStorage.setItem('preview-bag', JSON.stringify(bag)); } catch (e) {} };
+
+  function totals() {
+    const sub = bag.reduce((s, i) => s + priceOf(i.tier), 0);
+    const pair = S.bundles.find(b => b.id === 'pair' && b.active);
+    const pairOff = pair && bag.length > 1 ? pair.amountOffEachExtra * (bag.length - 1) : 0;
+    const total = Math.max(0, sub - pairOff);
+    return { sub, pairOff, total };
+  }
+
+  function renderBag() {
+    const list = $('#bagItems'); if (!list) return;
+    $$('[data-bagcount]').forEach(el => (el.textContent = bag.length));
+    list.innerHTML = bag.length ? '' : '<div class="empty">Your bag is empty.</div>';
+    bag.forEach((i, n) => {
+
+      const row = document.createElement('div'); row.className = 'item';
+      const tile = document.createElement('div'); tile.className = 'tile';
+      const im = document.createElement('img'); im.alt = ''; im.src = safeImg(i.img); tile.append(im);
+      const mid = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = `${S.productName} · ${tierById(i.tier).name}`;
+      const sp = document.createElement('span'); sp.textContent = String(i.label ?? '').slice(0, 200);
+      const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = 'Remove';
+      rm.onclick = () => { bag.splice(n, 1); save(); renderBag(); };
+      mid.append(b, sp, document.createElement('br'), rm);
+      const pr = document.createElement('div'); pr.className = 'price'; pr.textContent = money(priceOf(i.tier));
+      row.append(tile, mid, pr);
+      list.appendChild(row);
+    });
+    const t = totals();
+    $('#rowPair').hidden = !t.pairOff; $('#pairAmt').textContent = '−' + money(t.pairOff);
+    $('#bagTotal').textContent = money(t.total);
+    const ship = $('.bag .ship'); if (ship) ship.hidden = !S.freeShippingFrom;
+    const left = (S.freeShippingFrom || 0) - t.total;
+    $('#shipMsg').textContent = !bag.length ? `Free shipping over ${money(S.freeShippingFrom)}`
+      : left > 0 ? `${money(left)} away from free shipping` : 'Free shipping unlocked';
+    if (S.freeShippingFrom) $('#shipBar').style.width = Math.min(100, (t.total / S.freeShippingFrom) * 100) + '%';
+  }
+
+  const scrim = $('#scrim'), drawer = $('#bag');
+  const openBag = () => { renderBag(); scrim.classList.add('open'); drawer.classList.add('open'); };
+  const closeBag = () => { scrim.classList.remove('open'); drawer.classList.remove('open'); };
+  $$('[data-openbag]').forEach(b => (b.onclick = openBag));
+  if (scrim) { scrim.onclick = closeBag; $('#closeBag').onclick = closeBag; }
+  const addToBag = item => { bag.push(item); save(); openBag(); };
+  renderBag();
+
+  const tiersEl = $('#tierRows');
+  if (tiersEl && !tiersEl.children.length) S.tiers.forEach(t => {
+    const row = document.createElement('div'); row.className = 'tier';
+    row.innerHTML = `<div><div class="label">${t.id === 'custom' ? 'Made with you' : t.id === 'textured' ? 'Texture or effect' : 'Colour'}</div>
+      <h3>${t.name}</h3><div class="amt">${money(priceOf(t.id))}</div><p>${t.line}</p>
+      <a class="btn ghost" href="#lab" data-tier="${t.id}">Choose ${t.name}</a></div>
+      <div class="strip" style="--n:${t.examples.length}">${t.examples.map(e => `<div class="tile"><img loading="lazy" src="${img(e)}" alt="${t.name} example"></div>`).join('')}</div>`;
+    tiersEl.appendChild(row);
+  });
+
+  const lab = $('#lab');
+  if (lab) {
+    const st = { tier: 'solid', lid: 'charcoal', body: 'charcoal', finish: 'ribbed', idea: 'initials' };
+    const caseEl = $('#case'), shot = $('#shot');
+    const sw = (el, part) => {
+      el.innerHTML = '';
+      S.filaments.forEach(f => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.style.background = f.hex; if (f.silk) b.classList.add('silk');
+        b.title = `${f.name} · ${f.line}${f.inStock ? '' : ' · restocking'}`; b.setAttribute('aria-label', b.title);
+        b.disabled = !f.inStock; b.dataset.id = f.id; b.onclick = () => { st[part] = f.id; draw(); };
+        el.appendChild(b);
+      });
+    };
+    sw($('#lidSw'), 'lid'); sw($('#bodySw'), 'body');
+    const thumbs = (el, list, key) => {
+      el.innerHTML = '';
+      list.forEach(o => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.id = o.id;
+        b.setAttribute('aria-label', o.name + (o.inStock === false ? ' (coming soon)' : ''));
+        b.innerHTML = `<img src="${img(o.img)}" alt="">` + (o.inStock === false ? '<i class="soon">Soon</i>' : '');
+        b.onclick = () => { st[key] = o.id; draw(); }; el.appendChild(b);
+      });
+    };
+    thumbs($('#finThumbs'), S.finishes, 'finish'); thumbs($('#ideaThumbs'), S.customIdeas, 'idea');
+    const dev = $('#devChips');
+    if (dev) dev.innerHTML = (S.texturesInDevelopment || []).map(t => `<span class="chip" title="${t.note}">${t.name}</span>`).join('');
+    if (dev && !(S.texturesInDevelopment || []).length) dev.closest('.devlist').hidden = true;
+    $$('#tabs button').forEach(b => (b.onclick = () => { st.tier = b.dataset.tier; draw(); }));
+
+    function draw() {
+      $$('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tier === st.tier));
+      $$('[data-pane]').forEach(p => (p.hidden = p.dataset.pane !== st.tier));
+      const solid = st.tier === 'solid';
+      caseEl.hidden = !solid; $('#floor').hidden = !solid; shot.hidden = solid;
+      let label, pic, soon = false;
+      if (solid) {
+        const L = fil(st.lid), B = fil(st.body);
+        $('#tLid').style.backgroundColor = L.hex; $('#tBody').style.backgroundColor = B.hex;
+        $('#sLid').style.opacity = L.silk ? .55 : 0; $('#sBody').style.opacity = B.silk ? .5 : 0;
+        $('#lidNow').textContent = `${L.name} · ${L.line}`; $('#bodyNow').textContent = `${B.name} · ${B.line}`;
+        $$('#lidSw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.lid));
+        $$('#bodySw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.body));
+        label = st.lid === st.body ? `${L.name}, lid and body` : `${L.name} lid · ${B.name} body`;
+        const known = { 'charcoal/charcoal': 's1_charcoal_cad', 'charcoal/bone': 's2_bone_charcoal_cad', 'ivory/terracotta': 's3_terracotta_ivory_cad', 'silver/marine': 's4_navy_silksilver_cad' };
+        pic = known[`${st.lid}/${st.body}`] ? img(known[`${st.lid}/${st.body}`]) : 'img/lab/base.png';
+        $('#stageNote').textContent = 'Colour preview';
+      } else {
+        const list = st.tier === 'textured' ? S.finishes : S.customIdeas;
+        const key = st.tier === 'textured' ? 'finish' : 'idea';
+        const o = list.find(x => x.id === st[key]);
+        shot.src = img(o.img); shot.alt = `${o.name}: ${o.note}`;
+        $$(st.tier === 'textured' ? '#finThumbs button' : '#ideaThumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st[key]));
+        $(st.tier === 'textured' ? '#finNow' : '#ideaNow').textContent = `${o.name} · ${o.note}` + (o.inStock === false ? ' · coming soon' : '');
+        label = o.name; pic = img(o.img);
+        $('#stageNote').textContent = 'Render from the print file';
+        soon = o.inStock === false;
+      }
+      const t = tierById(st.tier);
+      $('#labTotal').textContent = money(priceOf(st.tier));
+      $('#labWas').textContent = saleOn(st.tier) ? money(t.price) : '';
+      $('#labSummary').textContent = `${t.name} · ${label}`;
+      st._label = label; st._pic = pic; st._soon = soon;
+      $('#addLab').textContent = soon ? 'Coming soon' : 'Add to bag'; $('#addLab').disabled = soon;
+    }
+    $('#addLab').onclick = () => {
+      if (st.tier === 'custom' && !$('#brief').value.trim()) { toast('Add a line about your design first'); $('#brief').focus(); return; }
+      addToBag({ tier: st.tier, label: st._label + (st.tier === 'custom' ? ' (proof first)' : ''), img: st._pic });
+    };
+
+    const fromHash = () => {
+      const m = location.hash.match(/^#lab=(\w+):?([\w-]*):?([\w-]*)/); if (!m) return;
+      st.tier = m[1];
+      if (m[1] === 'solid') { if (m[2]) st.lid = m[2]; if (m[3]) st.body = m[3]; }
+      if (m[1] === 'textured' && m[2]) st.finish = m[2];
+      if (m[1] === 'custom' && m[2]) st.idea = m[2];
+      draw(); lab.scrollIntoView();
+    };
+    $$('[data-tier]').forEach(a => a.addEventListener('click', () => { st.tier = a.dataset.tier; draw(); }));
+    draw(); fromHash(); addEventListener('hashchange', fromHash);
+  }
+
+  const cg = $('#cgrid');
+  if (cg) {
+    let filter = 'all';
+    const pre = cg.children.length > 0;
+    const drawC = () => {
+      if (pre) { $$('a', cg).forEach(x => (x.hidden = filter !== 'all' && x.dataset.tier !== filter)); $$('#filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filter)); return; }
+      cg.innerHTML = '';
+      S.collection.filter(c => filter === 'all' || c.tier === filter).forEach(c => {
+        const a = document.createElement('a'); a.href = `index.html#lab=${c.go}`;
+        a.innerHTML = `<div class="tile"><img loading="lazy" src="${img(c.img)}" alt="${c.name}"></div>
+          <b>${c.name}</b><span><em style="font-style:normal">${c.detail}</em><span class="price">${money(priceOf(c.tier))}</span></span>`;
+        cg.appendChild(a);
+      });
+      $$('#filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filter));
+    };
+    $$('#filters button').forEach(b => (b.onclick = () => { filter = b.dataset.f; drawC(); }));
+    const pl = $('#productList');
+    if (pl && S.products.length > 1) pl.hidden = false;
+    drawC();
+  }
+
+  const film = $('#film'); if (film) film.hidden = !S.showFilm;
+
+  $$('form[data-join]').forEach(f => f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('.joinmsg', f), btn = $('button[type=submit]', f);
+    const show = t => { msg.hidden = false; msg.textContent = t; };
+    if (!S.joinEndpoint) { show('The list opens in the next few days. Please check back soon.'); return; }
+    const data = Object.fromEntries(new FormData(f).entries());
+    data.kind = f.dataset.join; data.page = location.pathname;
+    if (f.dataset.join === 'bag') data.items = bag.map(i => `${tierById(i.tier).name}: ${i.label}`);
+    btn.disabled = true;
+    try {
+      const r = await fetch(S.joinEndpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      if (!r.ok) throw new Error(r.status);
+      f.reset(); show(f.dataset.join === 'contact' ? 'Thanks. We will reply to your email.' : "You're on the list. We'll tell you when ordering opens.");
+    } catch (err) { show('That did not go through. Please try again in a minute.'); }
+    btn.disabled = false;
+  }));
+
+  const PHOTO_EDGE = 1024, PHOTO_MAX = 750 * 1024;
+  const shrink = file => new Promise((ok, no) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return no(new Error('type'));
+    if (file.size > 15e6) return no(new Error('size'));
+    const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = () => {
+      const k = Math.min(1, PHOTO_EDGE / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      const d = c.toDataURL('image/jpeg', 0.8);
+      d.length * 0.75 > PHOTO_MAX ? no(new Error('size')) : ok(d);
+    };
+    im.onerror = () => no(new Error('type')); im.src = u;
+  });
+  $$('[data-colour-request]').forEach((box, n) => {
+    const id = k => `cr${n}-${k}`;
+    const f = document.createElement('form'); f.className = 'creq'; f.noValidate = true;
+    f.innerHTML = `
+      <div class="row2">
+        <label for="${id('name')}">Colour name<input id="${id('name')}" name="colour" maxlength="60" placeholder="e.g. Forest green, Oat, Burnt orange" autocomplete="off"></label>
+        <label for="${id('hex')}">Closest swatch<input id="${id('hex')}" name="hex" type="color" value="#8e9f8b"></label>
+      </div>
+      <div class="row2">
+        <label for="${id('finish')}">Finish<select id="${id('finish')}" name="finish">${S.colourFinishes.map(x => `<option>${x}</option>`).join('')}</select></label>
+        <fieldset><legend>For the</legend>${['both', 'lid', 'body'].map(x => `<label class="pill"><input type="radio" name="part" value="${x}"${x === 'both' ? ' checked' : ''}>${x === 'both' ? 'Lid and body' : x[0].toUpperCase() + x.slice(1)}</label>`).join('')}</fieldset>
+      </div>
+      <label for="${id('note')}">Anything else<textarea id="${id('note')}" name="note" maxlength="500" placeholder="A shade, a brand colour, something it should match"></textarea></label>
+      <label for="${id('photo')}">Reference photo <span class="opt-l">optional, JPG/PNG/WebP</span><input id="${id('photo')}" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <label for="${id('email')}">Your email<input id="${id('email')}" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="buyrow"><button class="btn" type="submit">Send request</button></div>
+      <p class="small">We use your email only to tell you once if we make this colour. Nothing is sent automatically, and we never share it. <a href="policies.html#privacy">Privacy</a></p>
+      <p class="small joinmsg" role="status" hidden></p>`;
+    box.appendChild(f);
+    const t0 = Date.now(), msg = $('.joinmsg', f), btn = $('button[type=submit]', f);
+    const show = (t, bad) => { msg.hidden = false; msg.textContent = t; msg.classList.toggle('bad', !!bad); };
+    let hexTouched = false; $('input[type=color]', f).addEventListener('input', () => (hexTouched = true));
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f).entries());
+      if (!hexTouched) d.hex = '';
+      d.colour = d.colour.trim(); d.note = d.note.trim();
+      if (!d.colour && !hexTouched && !d.note) return show('Add a colour name, pick a swatch, or describe it.', true);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.trim())) return show('Please add a valid email.', true);
+      if (!S.colourEndpoint) return show('Colour requests open in the next few days. Please check back soon.');
+      btn.disabled = true;
+      try {
+        const file = $('input[type=file]', f).files[0];
+        if (file) d.photo = await shrink(file).catch(err => { throw new Error('photo-' + err.message); });
+        d.t = Date.now() - t0; d.page = location.pathname;
+        const r = await fetch(S.colourEndpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
+        if (r.status === 429) throw new Error('rate');
+        if (!r.ok) throw new Error(String(r.status));
+        f.reset(); hexTouched = false;
+        show('Thanks, your colour is on the list. If we make it, we’ll email you once.');
+      } catch (err) {
+        show(err.message.startsWith('photo') ? 'That photo didn’t work. Try a JPG or PNG under 15 MB, or leave it out.'
+          : err.message === 'rate' ? 'Thanks, we’ve got a few from you already. Try again in an hour.'
+          : 'That didn’t go through. Please try again in a minute.', true);
+      }
+      btn.disabled = false;
+    });
+  });
+
+  const cf = $('#customForm');
+  if (cf) cf.onsubmit = e => { e.preventDefault(); toast('Proof requests open at launch.'); };
+})();

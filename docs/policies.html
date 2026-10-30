@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Policies · {brand}</title>
+<link rel="canonical" href="https://stalestbiscuit.github.io/stashedco-site/policies.html">
+<meta name="description" content="Stashed makes The Double, a sealed pocket case with crisp square edges. Solid colours from A$20, textures A$30, custom designs A$45.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stashed">
+<meta property="og:title" content="Stashed · The Double, a sealed pocket case">
+<meta property="og:description" content="Crisp edges, a sealed lid, finished your way. Solid A$20 · Textured A$30 · Custom A$45.">
+<meta property="og:image" content="https://stalestbiscuit.github.io/stashedco-site/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F1EFEB">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/SchibstedGrotesk-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+</head>
+<body>
+<div class="announce" id="announce"></div>
+<header class="site"><div class="wrap">
+  <a class="wordmark" href="index.html" data-brand>The Double</a>
+  <nav class="main"><a href="index.html#lab">Shop</a><a href="collection.html">Finishes</a><a href="index.html#custom">Custom</a><a href="index.html#faq">Help</a></nav>
+  <span></span>
+</div></header>
+<main class="wrap pol" style="padding-top:40px;padding-bottom:80px">
+  <div class="label">Policies</div>
+  <h1 style="font-size:clamp(34px,4.6vw,56px);letter-spacing:-.03em;margin:8px 0 0">Shipping, returns, privacy and terms.</h1>
+  <p class="small" style="margin-top:12px">Last updated 29 October 2026. Ordering hasn't opened yet; these pages will be updated before it does.</p>
+
+  <h2 id="shipping">Shipping</h2>
+  <p>We will ship within Australia with tracking. Dispatch times and shipping costs will be shown on this page and at checkout before you pay, once ordering opens.</p>
+
+  <h2 id="returns">Returns</h2>
+  <p>Changed your mind? Unused Solid and Textured cases can be returned in their original condition; the return window will be listed here before ordering opens, and return postage is paid by the customer. Custom designs are personalised, so change-of-mind returns don't apply to them.</p>
+  <p>Our products come with guarantees that cannot be excluded under the Australian Consumer Law. If something arrives faulty or doesn't match its description, we'll repair, replace or refund it, whichever tier it's from. Send us your order number and a photo through the contact form below.</p>
+
+  <h2 id="privacy">Privacy</h2>
+  <p>Right now we collect only what you choose to send us: your email address if you join the list, your email and message if you use the contact form, and, if you request a colour, the colour details, any note or reference photo you add, and your email. We keep it to tell you when ordering opens, to reply to you, and to tell you once if we make a colour you asked for. Colour requests are counted by colour only when we decide what to stock. Nothing is sent to you automatically, and we never sell or share your details. Payments aren't taken on this site yet; when they are, card details will be handled by the payment provider and never stored by us. You can ask us to see, correct or delete your details at any time through the contact form. This site uses no analytics and no tracking cookies, and its fonts are hosted on the site itself.</p>
+
+  <h2 id="terms">Terms</h2>
+  <p>Prices are in Australian dollars. Product photos may include renders; effect filaments such as marble and gradient vary from case to case. Custom designs must be yours to use or properly licensed, and we can decline designs that break the law or other people's rights. Stashed operates this store, and our business details will be listed here before ordering opens.</p>
+
+  <h2 id="contact">Contact</h2>
+  <p>Questions, returns or a custom idea? Send us a message and we'll reply by email.</p>
+  <form class="join" data-join="contact" style="max-width:560px">
+    <input type="email" name="email" required autocomplete="email" placeholder="Your email" aria-label="Your email">
+    <textarea name="message" required placeholder="Your message" aria-label="Your message"></textarea>
+    <button class="btn" type="submit">Send message</button>
+    <p class="small">We use your email only to reply. <a href="#privacy">Privacy</a></p>
+    <p class="small joinmsg" role="status" hidden></p>
+  </form>
+</main>
+<footer class="site"><div class="wrap"><div class="fine">Ordering opens soon. © <span data-brand>The Double</span></div></div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

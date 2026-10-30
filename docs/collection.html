@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finishes · {brand}</title>
+<link rel="canonical" href="https://stalestbiscuit.github.io/stashedco-site/collection.html">
+<meta name="description" content="Stashed makes The Double, a sealed pocket case with crisp square edges. Solid colours from A$20, textures A$30, custom designs A$45.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stashed">
+<meta property="og:title" content="Stashed · The Double, a sealed pocket case">
+<meta property="og:description" content="Crisp edges, a sealed lid, finished your way. Solid A$20 · Textured A$30 · Custom A$45.">
+<meta property="og:image" content="https://stalestbiscuit.github.io/stashedco-site/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F1EFEB">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/SchibstedGrotesk-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+</head>
+<body>
+<div class="announce" id="announce"></div>
+<header class="site"><div class="wrap">
+  <a class="wordmark" href="index.html" data-brand>The Double</a>
+  <nav class="main"><a href="index.html#lab">Shop</a><a href="collection.html" style="color:var(--ink)">Finishes</a><a href="index.html#custom">Custom</a><a href="index.html#faq">Help</a></nav>
+  <button class="bagbtn" type="button" data-openbag>Bag (<span data-bagcount>0</span>)</button>
+</div></header>
+
+<main>
+<section class="hero" style="padding-bottom:28px"><div class="wrap">
+  <div class="label">The Double · every finish</div>
+  <h1 style="max-width:16ch">One shape, every finish.</h1>
+  <p>Solid colours from A$20, textures and effect filaments at A$30, and fully custom designs at A$45. Tap any finish to build it in the Lab.</p>
+  <div id="productList" hidden></div>
+</div></section>
+
+<section style="padding:0 0 84px"><div class="wrap">
+  <div class="filters" id="filters">
+    <button type="button" data-f="all">All</button>
+    <button type="button" data-f="solid">Solid · A$20</button>
+    <button type="button" data-f="textured">Textured · A$30</button>
+    <button type="button" data-f="custom">Custom · A$45</button>
+  </div>
+  <div class="cgrid" id="cgrid"><a href="index.html#lab=solid:charcoal:charcoal" data-tier="solid"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/s1_charcoal_cad.jpg" alt="Charcoal"></div>
+          <b>Charcoal</b><span><em style="font-style:normal">Matte charcoal, lid and body</em><span class="price">A$20</span></span></a>
+<a href="index.html#lab=solid:charcoal:bone" data-tier="solid"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/s2_bone_charcoal_cad.jpg" alt="Bone & Charcoal"></div>
+          <b>Bone & Charcoal</b><span><em style="font-style:normal">Bone body · charcoal lid</em><span class="price">A$20</span></span></a>
+<a href="index.html#lab=solid:ivory:terracotta" data-tier="solid"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/s3_terracotta_ivory_cad.jpg" alt="Terracotta"></div>
+          <b>Terracotta</b><span><em style="font-style:normal">Terracotta body · ivory lid</em><span class="price">A$20</span></span></a>
+<a href="index.html#lab=solid:silver:marine" data-tier="solid"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/s4_navy_silksilver_cad.jpg" alt="Marine & Silver"></div>
+          <b>Marine & Silver</b><span><em style="font-style:normal">Marine body · silk silver lid</em><span class="price">A$20</span></span></a>
+<a href="index.html#lab=textured:ribbed" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t1_ribbed_sage_cad.jpg" alt="Ribbed Sage"></div>
+          <b>Ribbed Sage</b><span><em style="font-style:normal">Fluted body · sage matte</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:woodlook" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t6_woodlook_walnut.jpg" alt="Wood-look"></div>
+          <b>Wood-look</b><span><em style="font-style:normal">Modelled grain · coming soon</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:marble" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t3_marble_charcoal_cad.jpg" alt="Marble"></div>
+          <b>Marble</b><span><em style="font-style:normal">Speckled white · charcoal lid</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:gradient" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t4_gradient_rose_cad.jpg" alt="Rose Gradient"></div>
+          <b>Rose Gradient</b><span><em style="font-style:normal">Ivory to rose fade</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:knurled" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t5_knurled_cad.jpg" alt="Knurled"></div>
+          <b>Knurled</b><span><em style="font-style:normal">Soft grip knurl</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:faceted" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t5_faceted_cad.jpg" alt="Faceted"></div>
+          <b>Faceted</b><span><em style="font-style:normal">Flat planes, sharp creases</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:linen" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t7_linen_bone.jpg" alt="Linen"></div>
+          <b>Linen</b><span><em style="font-style:normal">Woven cross-hatch</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:diamond" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t7_diamond_charcoal.jpg" alt="Diamond"></div>
+          <b>Diamond</b><span><em style="font-style:normal">Crisp diamond grip</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:fluted" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t7_fluted_ivory.jpg" alt="Fluted"></div>
+          <b>Fluted</b><span><em style="font-style:normal">Column flutes</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:brushed" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t7_brushed_silver.jpg" alt="Brushed"></div>
+          <b>Brushed</b><span><em style="font-style:normal">Subtle striations</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:pinstripe" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t7_pinstripe_sage.jpg" alt="Pinstripe"></div>
+          <b>Pinstripe</b><span><em style="font-style:normal">Fine grooves</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:herringbone" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t7_herringbone_caramel.jpg" alt="Herringbone"></div>
+          <b>Herringbone</b><span><em style="font-style:normal">Wood-tone chevrons · coming soon</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:dot" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t7_dot_marine.jpg" alt="Dot Grid"></div>
+          <b>Dot Grid</b><span><em style="font-style:normal">Raised domes</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=textured:felt" data-tier="textured"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/t7_felt_stone.jpg" alt="Felt"></div>
+          <b>Felt</b><span><em style="font-style:normal">Soft fuzzy surface · coming soon</em><span class="price">A$30</span></span></a>
+<a href="index.html#lab=custom:initials" data-tier="custom"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/c1_initials_gold_cad.jpg" alt="Initials"></div>
+          <b>Initials</b><span><em style="font-style:normal">Recessed, gold-filled</em><span class="price">A$45</span></span></a>
+<a href="index.html#lab=custom:bands" data-tier="custom"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/c2_colourblock_cad.jpg" alt="Colour Bands"></div>
+          <b>Colour Bands</b><span><em style="font-style:normal">Your colours, your order</em><span class="price">A$45</span></span></a>
+<a href="index.html#lab=custom:relief" data-tier="custom"><div class="tile"><img loading="lazy" width="720" height="900" src="img/fin/c4_topo_stone_cad.jpg" alt="Relief"></div>
+          <b>Relief</b><span><em style="font-style:normal">Map or pattern relief</em><span class="price">A$45</span></span></a></div>
+  <p class="small" style="margin-top:22px">Images are renders made from the real print files. Marble and gradient vary case to case, and Felt’s surface is simulated until we have a print photo.</p>
+</div></section>
+
+<section class="block creq-block" id="request"><div class="wrap grid">
+  <div><div class="label">Request a colour</div><h2>Want a colour we don’t stock?</h2>
+    <p>Tell us the colour or finish you want. The most-requested ones go on the shelf. Nothing is sent to you automatically: if we make it, we’ll email you once.</p></div>
+  <div data-colour-request="collection"></div>
+</div></section>
+</main>
+
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><div class="wordmark" data-brand>The Double</div><p class="small" style="max-width:40ch">Sealed pocket cases, printed in PLA with a TPU gasket. More objects to come.</p></div>
+    <div><div class="label">Shop</div><ul><li><a href="index.html#lab">Build yours</a></li><li><a href="collection.html">All finishes</a></li><li><a href="index.html#custom">Custom</a></li></ul></div>
+    <div><div class="label">Help</div><ul><li><a href="index.html#faq">Questions</a></li><li><a href="policies.html#shipping">Shipping</a></li><li><a href="policies.html#returns">Returns</a></li><li><a href="policies.html#privacy">Privacy</a></li><li><a href="policies.html#terms">Terms</a></li><li><a href="policies.html#contact">Contact</a></li></ul></div>
+  </div>
+  <div class="fine">Ordering opens soon. Prices in AUD. © <span data-brand>The Double</span></div>
+</div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="bag" id="bag" aria-label="Bag">
+  <div class="top"><b>Bag</b><button type="button" id="closeBag">Close</button></div>
+  <div class="ship"><span id="shipMsg"></span><div class="bar"><i id="shipBar"></i></div></div>
+  <div class="items" id="bagItems"></div>
+  <div class="foot">
+    <div class="row" id="rowPair" hidden><span>Pair offer</span><span id="pairAmt"></span></div>
+    <div class="row total"><span>Estimated total</span><span id="bagTotal"></span></div>
+    <form class="join" data-join="bag">
+      <p class="small"><b>Ordering opens soon.</b> Leave your email and we'll tell you when your build can be ordered.</p>
+      <input type="email" name="email" required autocomplete="email" placeholder="Your email" aria-label="Email">
+      <button class="btn" type="submit">Join the list</button>
+      <p class="small">We keep your email only to tell you when ordering opens. Nothing is sent automatically. <a href="policies.html#privacy">Privacy</a></p>
+      <p class="small joinmsg" role="status" hidden></p>
+    </form>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
