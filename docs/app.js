@@ -317,7 +317,8 @@
       e.preventDefault();
       const msg = $('.joinmsg', f), btn = $('button[type=submit]', f);
       const show = t => { msg.hidden = false; msg.textContent = t; };
-      if (!S.joinEndpoint) { show('The list opens in the next few days. Please check back soon.'); return; }
+
+      if (!S.joinEndpoint || !S.turnstileSiteKey) { show(contact ? 'Messages open in the next few days. Please check back soon.' : 'The list opens in the next few days. Please check back soon.'); return; }
       const fd = Object.fromEntries(new FormData(f).entries());
       const turnstile = check ? check.token() : '';
       if (!turnstile) { show('Please complete the quick check above, then try again.'); return; }
@@ -380,7 +381,7 @@
       d.colour = d.colour.trim(); d.note = d.note.trim();
       if (!d.colour && !hexTouched && !d.note) return show('Add a colour name, pick a swatch, or describe it.', true);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.trim())) return show('Please add a valid email.', true);
-      if (!S.colourEndpoint) return show('Colour requests open in the next few days. Please check back soon.');
+      if (!S.colourEndpoint || !S.turnstileSiteKey) return show('Colour requests open in the next few days. Please check back soon.');
       btn.disabled = true;
       try {
         const file = $('input[type=file]', f).files[0];
