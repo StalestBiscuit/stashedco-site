@@ -202,9 +202,46 @@ export default {
     }
   },
   "gradients": {
-    "ivory-rose": {
-      "name": "Ivory to rose",
-      "inStock": false
+    "mono": {
+      "name": "Mono",
+      "inStock": false,
+      "bands": [
+        "black",
+        "charcoal",
+        "ash"
+      ]
+    },
+    "ocean": {
+      "name": "Ocean",
+      "inStock": false,
+      "bands": [
+        "marine",
+        "sage",
+        "ivory"
+      ]
+    },
+    "sunset": {
+      "name": "Sunset",
+      "inStock": false,
+      "bands": [
+        "terracotta",
+        "champagne",
+        "ivory"
+      ]
+    },
+    "forest": {
+      "name": "Forest",
+      "inStock": false,
+      "bands": [
+        "charcoal",
+        "sage",
+        "bone"
+      ]
+    },
+    "spool": {
+      "name": "One of a kind",
+      "inStock": false,
+      "bands": null
     }
   },
   "ideas": {
@@ -249,5 +286,5 @@ export default {
     "maxLines": 20,
     "briefMax": 500
   },
-  "version": "99ebe76f79470d01"
+  "version": "7a6b41cbfaa9d0be"
 };

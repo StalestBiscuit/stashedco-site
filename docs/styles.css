@@ -209,3 +209,8 @@ form.joinwide .small{grid-column:1/-1;margin:0}
 @media (max-width:520px){.tabs button span{font-size:12px}.tabs button b{font-size:14px}}
 .ts{min-height:65px}
 .ts:empty{min-height:0}
+.thumbs .gswatch{display:flex;flex-direction:column;position:relative;background:var(--tile)}
+.thumbs .gswatch i{flex:1;display:block;width:100%;align-self:stretch}
+.thumbs .gswatch img{flex:1;min-height:0;width:100%}
+.thumbs .gswatch span{position:absolute;left:0;right:0;bottom:0;background:rgba(241,239,235,.92);font:600 12px var(--sans);padding:4px 6px;text-align:left}
+.thumbs .gswatch .soon{font-style:normal}

@@ -154,7 +154,18 @@
         }; el.appendChild(b);
       });
     };
-    thumbs($('#finThumbs'), S.finishes, 'finish'); thumbs($('#ideaThumbs'), S.customIdeas, 'idea'); thumbs($('#gradThumbs'), S.gradients || [], 'gradient');
+    thumbs($('#finThumbs'), S.finishes, 'finish'); thumbs($('#ideaThumbs'), S.customIdeas, 'idea'); (() => {
+      const el = $('#gradThumbs'); if (!el) return; el.textContent = '';
+      (S.gradients || []).forEach(g => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.id = g.id; b.className = 'gswatch';
+        b.setAttribute('aria-label', `${g.name}: ${g.note}` + (g.inStock === false ? ' (coming soon)' : ''));
+        if (g.img) { const im = document.createElement('img'); im.alt = ''; im.src = img(g.img); b.append(im); }
+        else [...g.bands].reverse().forEach(id => { const band = document.createElement('i'); band.style.background = fil(id).hex; b.append(band); });
+        const nm = document.createElement('span'); nm.textContent = g.name; b.append(nm);
+        if (g.inStock === false) { const so = document.createElement('em'); so.className = 'soon'; so.textContent = 'Soon'; b.append(so); }
+        b.onclick = () => { st.gradient = g.id; draw(); }; el.append(b);
+      });
+    })();
 
     const chips = (el, list, key) => {
       if (!el) return; el.textContent = '';
@@ -216,10 +227,11 @@
         const tex = st.gradTexture === 'smooth' ? null : fin(st.gradTexture);
         $$('#gradThumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.gradient));
         $$('#gradTexChips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === st.gradTexture));
-        shot.src = img(g.img); shot.alt = `${g.name}: ${g.note}`; pic = img(g.img);
+        const gimg = g.img || 't4_gradient_rose_cad';
+        shot.src = img(gimg); shot.alt = `${g.name}: ${g.note}`; pic = img(gimg);
         label = tex ? `${g.name} · ${tex.name}` : g.name;
         $('#gradNow').textContent = `${g.name} · ${g.note}` + (g.inStock === false ? ' · coming soon' : '');
-        $('#stageNote').textContent = tex ? `Shown smooth; yours has the ${tex.name.toLowerCase()} texture` : 'Render from the print file';
+        $('#stageNote').textContent = !g.img ? `${g.name} render coming soon · colours on the swatch` : tex ? `Shown smooth; yours has the ${tex.name.toLowerCase()} texture` : 'Render from the print file';
         st._options = { gradient: g.id, texture: st.gradTexture };
         soon = g.inStock === false || (tex && tex.inStock === false);
       } else {

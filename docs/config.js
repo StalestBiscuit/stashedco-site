@@ -88,7 +88,11 @@ window.SITE = {
   colourFinishes: ['Matte', 'Basic (satin)', 'Silk / metallic', 'Wood-look', 'Marble / speckled', 'Gradient', 'Not sure'],
 
   gradients: [
-    { id: 'ivory-rose', name: 'Ivory to rose', note: 'Soft fade · varies case to case', img: 't4_gradient_rose_cad', inStock: false }
+    { id: 'mono',   name: 'Mono',   note: 'Black to charcoal to ash', bands: ['black', 'charcoal', 'ash'],     inStock: false },
+    { id: 'ocean',  name: 'Ocean',  note: 'Marine to sage to ivory',  bands: ['marine', 'sage', 'ivory'],      inStock: false },
+    { id: 'sunset', name: 'Sunset', note: 'Terracotta to champagne to ivory', bands: ['terracotta', 'champagne', 'ivory'], inStock: false },
+    { id: 'forest', name: 'Forest', note: 'Charcoal to sage to bone', bands: ['charcoal', 'sage', 'bone'],     inStock: false },
+    { id: 'spool',  name: 'One of a kind', note: 'A true fade from a gradient spool · no two alike · lid and body differ', img: 't4_gradient_rose_cad', inStock: false }
   ],
 
   customIdeas: [
@@ -114,7 +118,7 @@ window.SITE = {
     { name: 'Ribbed Sage',      tier: 'textured', img: 't1_ribbed_sage_cad',      detail: 'Fluted body · sage matte',      go: 'textured:ribbed' },
     { name: 'Wood-look',        tier: 'textured', img: 't6_woodlook_walnut',  detail: 'Modelled grain · coming soon',  go: 'textured:woodlook' },
     { name: 'Marble',           tier: 'textured', img: 't3_marble_charcoal_cad',  detail: 'Speckled white · charcoal lid', go: 'textured:marble' },
-    { name: 'Rose Gradient',    tier: 'gradient', img: 't4_gradient_rose_cad',    detail: 'Ivory to rose fade',            go: 'gradient:ivory-rose' },
+    { name: 'One of a kind gradient', tier: 'gradient', img: 't4_gradient_rose_cad', detail: 'A true fade · coming soon', go: 'gradient:spool' },
     { name: 'Knurled',          tier: 'textured', img: 't5_knurled_cad',          detail: 'Soft grip knurl',          go: 'textured:knurled' },
     { name: 'Faceted',          tier: 'textured', img: 't5_faceted_cad',          detail: 'Flat planes, sharp creases',    go: 'textured:faceted' },
     { name: 'Linen',            tier: 'textured', img: 't7_linen_bone',          detail: 'Woven cross-hatch',  go: 'textured:linen' },
